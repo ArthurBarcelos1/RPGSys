@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RPGSys - Login</title>
+  <meta name="theme-color" content="#0a0a0c" />
+  <link rel="manifest" href="./pwa/manifest.webmanifest" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./img/Icon_192px.png" />
+  <link rel="apple-touch-icon" href="./img/Icon_192px.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@400;500;600;700&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./css/styles.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "firebase/app": "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js",
+        "firebase/analytics": "https://www.gstatic.com/firebasejs/11.0.2/firebase-analytics.js",
+        "firebase/auth": "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js",
+        "firebase/database": "https://www.gstatic.com/firebasejs/11.0.2/firebase-database.js",
+        "firebase/firestore": "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js"
+      }
+    }
+  </script>
+</head>
+<body class="login-page">
+  <main class="login-card">
+    <h1>RPGSys</h1>
+    <p class="login-subtitle" id="login-subtitle">Entre com seu usuário ou e-mail completo.</p>
+
+    <form id="login-form" class="login-form">
+      <div class="login-field">
+        <label for="login-email">USUÁRIO OU E-MAIL</label>
+        <input id="login-email" name="email" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" required maxlength="254" />
+      </div>
+      <div class="login-field">
+        <label for="login-password">SENHA</label>
+        <input id="login-password" name="password" type="password" autocomplete="current-password" required />
+      </div>
+      <button id="login-submit" class="login-submit" type="submit">Entrar</button>
+    </form>
+
+    <p id="login-error" class="login-error" role="alert"></p>
+  </main>
+
+  <script type="module" src="./js/auth-login.js"></script>
+  <script src="./js/register-sw.js" defer></script>
+</body>
+</html>

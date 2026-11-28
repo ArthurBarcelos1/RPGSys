@@ -1,0 +1,30 @@
+{
+  "hosting": {
+    "public": "..",
+    "ignore": [
+      "firebase/**",
+      "**/.*",
+      "**/node_modules/**"
+    ],
+    "headers": [
+      {
+        "source": "/sw.js",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "no-cache"
+          }
+        ]
+      }
+    ]
+  },
+  "database": {
+    "rules": "rules/database.rules.json"
+  },
+  "firestore": {
+    "rules": "rules/firestore.rules"
+  },
+  "functions": {
+    "source": "functions"
+  }
+}

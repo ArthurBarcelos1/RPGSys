@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RPGSys - Player</title>
+  <meta name="theme-color" content="#0a0a0c" />
+  <link rel="manifest" href="./pwa/manifest.webmanifest" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./img/Icon_192px.png" />
+  <link rel="apple-touch-icon" href="./img/Icon_192px.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@400;500;600;700&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./css/styles.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "firebase/app": "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js",
+        "firebase/analytics": "https://www.gstatic.com/firebasejs/11.0.2/firebase-analytics.js",
+        "firebase/auth": "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js",
+        "firebase/database": "https://www.gstatic.com/firebasejs/11.0.2/firebase-database.js",
+        "firebase/firestore": "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div class="player-account-actions">
+    <button type="button" id="mp-btn-logout" class="tool-btn dm-logout-btn">Sair</button>
+  </div>
+  <div class="sheet-wrapper" inert>
+    <div id="mp-error-banner" class="mp-error-banner" hidden></div>
+
+    <!-- Barra superior de utilidades -->
+    <div class="toolbar" aria-label="Controles da ficha">
+      <div class="sheet-tabs" role="tablist" aria-label="Abas da ficha">
+        <button type="button" class="tab-btn active" data-tab="all" role="tab" aria-selected="true">Ficha</button>
+        <button type="button" class="tab-btn" data-tab="inventory" role="tab" aria-selected="false">Inventário</button>
+        <button type="button" class="tab-btn" data-tab="conditions" role="tab" aria-selected="false">Condições</button>
+      </div>
+      <div class="toolbar-actions">
+        <span class="mp-status-pill offline" id="mp-status-pill">Conectando...</span>
+        <button type="button" id="btn-reset" class="tool-btn danger" title="Zerar todos os valores">Zerar</button>
+      </div>
+    </div>
+
+    <main class="sheet-card" id="sheet-card">
+      <!-- CABEÇALHO DO PERSONAGEM -->
+      <header class="sheet-header">
+        <label class="avatar-box" id="avatar-dropzone" title="Clique ou arraste uma imagem do personagem">
+          <input type="file" id="input-avatar" accept="image/*" hidden />
+          <img id="avatar-preview" alt="" hidden />
+          <div id="avatar-placeholder" class="avatar-placeholder">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 12a4.5 4.5 0 1 0-4.5-4.5A4.5 4.5 0 0 0 12 12Zm0 2c-4.42 0-8 2.24-8 5v1h16v-1c0-2.76-3.58-5-8-5Z" fill="currentColor" />
+            </svg>
+            <span>+ FOTO</span>
+          </div>
+          <button type="button" id="btn-clear-avatar" class="avatar-clear" title="Remover foto" hidden>&times;</button>
+        </label>
+
+        <div class="identity-grid">
+          <!-- Somente Personagem, Jogador e Origem são textbox -->
+          <div class="field-line">
+            <label for="field-personagem">PERSONAGEM</label>
+            <input id="field-personagem" data-bind="identity.personagem" type="text" placeholder="—" autocomplete="off" />
+          </div>
+          <div class="field-line">
+            <label for="field-jogador">JOGADOR</label>
+            <input id="field-jogador" data-bind="identity.jogador" type="text" placeholder="—" autocomplete="off" />
+          </div>
+          <div class="field-line">
+            <label for="field-origem">ORIGEM</label>
+            <input id="field-origem" data-bind="identity.origem" type="text" placeholder="—" autocomplete="off" />
+          </div>
+
+          <!-- Demais campos são opções selecionáveis -->
+          <div class="field-line select-line">
+            <label for="field-classe">CLASSE</label>
+            <select id="field-classe" data-bind="identity.classe">
+              <option value="">Selecionar...</option>
+            </select>
+          </div>
+          <div class="field-line select-line">
+            <label for="field-arquetipo">SUBCLASSE</label>
+            <select id="field-arquetipo" data-bind="identity.arquetipo" disabled>
+              <option value="">Escolha uma classe primeiro...</option>
+            </select>
+          </div>
+          <div class="field-line select-line">
+            <label for="field-raca">RAÇA</label>
+            <select id="field-raca" data-bind="identity.raca">
+              <option value="">Selecionar...</option>
+            </select>
+          </div>
+          <div class="field-line select-line">
+            <label for="field-subraca">SUB-RAÇA</label>
+            <select id="field-subraca" data-bind="identity.subraca" disabled>
+              <option value="">Selecionar...</option>
+            </select>
+          </div>
+        </div>
+      </header>
+
+      <div id="build-banner" class="build-banner" hidden></div>
+
+      <!-- CORPO PRINCIPAL -->
+      <div class="sheet-body">
+        <!-- COLUNA ESQUERDA: ATRIBUTOS, STATUS, RECURSOS, CA, DETALHES -->
+        <section class="col-left" data-section="main">
+          <!-- RODA HEXAGONAL DE ATRIBUTOS D&D 5e -->
+          <div class="attributes-block">
+            <button type="button" id="btn-attr-mode" class="edit-toggle-btn" title="Alternar controles rápidos (+/-) de atributos" aria-pressed="false">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25Zm17.71-10.21a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83Z" fill="currentColor" />
+              </svg>
+            </button>
+
+            <div class="hex-container" id="hex-container">
+              <svg class="hex-svg" viewBox="0 0 400 390" aria-hidden="true">
+                <defs>
+                  <path id="ring-text-top" d="M 55,195 A 145,145 0 1,1 345,195" />
+                  <path id="ring-text-bottom" d="M 345,195 A 145,145 0 1,1 55,195" />
+                </defs>
+                <!-- Círculos externos -->
+                <circle cx="200" cy="195" r="168" fill="none" stroke="rgba(255,255,255,0.2)" stroke-width="1.2" stroke-dasharray="3 6" />
+                <circle cx="200" cy="195" r="154" fill="none" stroke="rgba(255,255,255,0.36)" stroke-width="1.5" stroke-dasharray="10 5 2 5" />
+                <!-- Hexágono conectando os 6 atributos -->
+                <polygon points="200,63 314,129 314,261 200,327 86,261 86,129" fill="none" stroke="rgba(255,255,255,0.85)" stroke-width="5" stroke-linejoin="round" />
+                <polygon points="200,63 314,129 314,261 200,327 86,261 86,129" fill="none" stroke="#111214" stroke-width="1.5" stroke-linejoin="round" />
+                <!-- Hexagrama sutil -->
+                <polygon points="200,63 314,261 86,261" fill="none" stroke="rgba(255,255,255,0.18)" stroke-width="1.4" stroke-linejoin="round" />
+                <polygon points="200,327 314,129 86,129" fill="none" stroke="rgba(255,255,255,0.18)" stroke-width="1.4" stroke-linejoin="round" />
+                <!-- Centro branco -->
+                <circle cx="200" cy="195" r="54" fill="#f4f4f6" stroke="#111214" stroke-width="4" />
+                <circle cx="200" cy="195" r="47" fill="none" stroke="#111214" stroke-width="1.2" stroke-dasharray="4 3" />
+                <text class="rune-arc" fill="rgba(255,255,255,0.4)" font-size="8.5" letter-spacing="4">
+                  <textPath href="#ring-text-top" startOffset="50%" text-anchor="middle">
+                    ᛞ ᚢ ᚾ ᚷ ᛖ ᛟ ᚾ ᛋ • ᛞ ᚱ ᚨ ᚷ ᛟ ᚾ ᛋ •
+                  </textPath>
+                </text>
+                <text class="rune-arc" fill="rgba(255,255,255,0.4)" font-size="8.5" letter-spacing="4">
+                  <textPath href="#ring-text-bottom" startOffset="50%" text-anchor="middle">
+                    ᚨ ᛏ ᚱ ᛁ ᛒ ᚢ ᛏ ᛟ ᛋ • ᛞ 5 ᛖ •
+                  </textPath>
+                </text>
+              </svg>
+
+              <div class="attr-center-label">ATRIBUTOS</div>
+
+              <!-- 6 Atributos de D&D 5e -->
+              <div class="attr-node pos-for" data-attr="for">
+                <div class="attr-circle">
+                  <input type="number" class="attr-input" data-bind="attributes.for" value="0" aria-label="Força" />
+                  <span class="attr-name">FORÇA</span>
+                  <button type="button" class="attr-abbr" data-roll-attr="for" title="Rolar teste de Força">FOR</button>
+                  <span class="attr-mod" data-attr-mod="for">0</span>
+                </div>
+                <div class="attr-steppers">
+                  <button type="button" data-step-attr="for" data-delta="-1" aria-label="Diminuir Força">−</button>
+                  <button type="button" data-step-attr="for" data-delta="1" aria-label="Aumentar Força">+</button>
+                </div>
+              </div>
+
+              <div class="attr-node pos-des" data-attr="des">
+                <div class="attr-circle">
+                  <input type="number" class="attr-input" data-bind="attributes.des" value="0" aria-label="Destreza" />
+                  <span class="attr-name">DESTREZA</span>
+                  <button type="button" class="attr-abbr" data-roll-attr="des" title="Rolar teste de Destreza">DES</button>
+                  <span class="attr-mod" data-attr-mod="des">0</span>
+                </div>
+                <div class="attr-steppers">
+                  <button type="button" data-step-attr="des" data-delta="-1" aria-label="Diminuir Destreza">−</button>
+                  <button type="button" data-step-attr="des" data-delta="1" aria-label="Aumentar Destreza">+</button>
+                </div>
+              </div>
+
+              <div class="attr-node pos-con" data-attr="con">
+                <div class="attr-circle">
+                  <input type="number" class="attr-input" data-bind="attributes.con" value="0" aria-label="Constituição" />
+                  <span class="attr-name">CONSTITUIÇÃO</span>
+                  <button type="button" class="attr-abbr" data-roll-attr="con" title="Rolar teste de Constituição">CON</button>
+                  <span class="attr-mod" data-attr-mod="con">0</span>
+                </div>
+                <div class="attr-steppers">
+                  <button type="button" data-step-attr="con" data-delta="-1" aria-label="Diminuir Constituição">−</button>
+                  <button type="button" data-step-attr="con" data-delta="1" aria-label="Aumentar Constituição">+</button>
+                </div>
+              </div>
+
+              <div class="attr-node pos-int" data-attr="int">
+                <div class="attr-circle">
+                  <input type="number" class="attr-input" data-bind="attributes.int" value="0" aria-label="Inteligência" />
+                  <span class="attr-name">INTELIGÊNCIA</span>
+                  <button type="button" class="attr-abbr" data-roll-attr="int" title="Rolar teste de Inteligência">INT</button>
+                  <span class="attr-mod" data-attr-mod="int">0</span>
+                </div>
+                <div class="attr-steppers">
+                  <button type="button" data-step-attr="int" data-delta="-1" aria-label="Diminuir Inteligência">−</button>
+                  <button type="button" data-step-attr="int" data-delta="1" aria-label="Aumentar Inteligência">+</button>
+                </div>
+              </div>
+
+              <div class="attr-node pos-sab" data-attr="sab">
+                <div class="attr-circle">
+                  <input type="number" class="attr-input" data-bind="attributes.sab" value="0" aria-label="Sabedoria" />
+                  <span class="attr-name">SABEDORIA</span>
+                  <button type="button" class="attr-abbr" data-roll-attr="sab" title="Rolar teste de Sabedoria">SAB</button>
+                  <span class="attr-mod" data-attr-mod="sab">0</span>
+                </div>
+                <div class="attr-steppers">
+                  <button type="button" data-step-attr="sab" data-delta="-1" aria-label="Diminuir Sabedoria">−</button>
+                  <button type="button" data-step-attr="sab" data-delta="1" aria-label="Aumentar Sabedoria">+</button>
+                </div>
+              </div>
+
+              <div class="attr-node pos-car" data-attr="car">
+                <div class="attr-circle">
+                  <input type="number" class="attr-input" data-bind="attributes.car" value="0" aria-label="Carisma" />
+                  <span class="attr-name">CARISMA</span>
+                  <button type="button" class="attr-abbr" data-roll-attr="car" title="Rolar teste de Carisma">CAR</button>
+                  <span class="attr-mod" data-attr-mod="car">0</span>
+                </div>
+                <div class="attr-steppers">
+                  <button type="button" data-step-attr="car" data-delta="-1" aria-label="Diminuir Carisma">−</button>
+                  <button type="button" data-step-attr="car" data-delta="1" aria-label="Aumentar Carisma">+</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- NÍVEL / BÔNUS DE PROFICIÊNCIA / DESLOCAMENTO -->
+          <div class="meta-stats-row">
+            <div class="meta-group">
+              <span class="meta-label">NÍVEL</span>
+              <div class="meta-box select-meta">
+                <select id="field-nivel" data-bind="status.nivel" aria-label="Nível">
+                  <option value="0">0</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="meta-group">
+              <div class="meta-box select-meta">
+                <select id="field-prof" data-bind="status.proficiencia" aria-label="Bônus de Proficiência">
+                  <option value="0">0</option>
+                  <option value="2">+2</option>
+                  <option value="3">+3</option>
+                  <option value="4">+4</option>
+                  <option value="5">+5</option>
+                  <option value="6">+6</option>
+                </select>
+              </div>
+              <span class="meta-sublabel">BÔNUS PROF.</span>
+            </div>
+
+            <div class="meta-group desl-group">
+              <span class="meta-label">DESL</span>
+              <div class="meta-box desl-box">
+                <input type="number" data-bind="status.deslMetros" value="0" min="0" step="0.5" aria-label="Deslocamento em metros" />
+                <span class="unit">m</span>
+                <span class="sep">/</span>
+                <input type="number" data-bind="status.deslQuadrados" value="0" min="0" aria-label="Deslocamento em quadrados" />
+                <span class="unit">q</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- BARRAS DE RECURSOS D&D 5e -->
+          <div class="resources-stack">
+            <div class="resource-block" data-resource="pv">
+              <div class="resource-title">PONTOS DE VIDA</div>
+              <div class="resource-bar theme-vida">
+                <div class="resource-fill" data-fill="pv" style="width: 0%"></div>
+                <div class="resource-controls left">
+                  <button type="button" data-res-step="pv" data-delta="-5" aria-label="Reduzir PV em 5">&laquo;</button>
+                  <button type="button" data-res-step="pv" data-delta="-1" aria-label="Reduzir PV em 1">&lsaquo;</button>
+                </div>
+                <div class="resource-values">
+                  <input type="number" data-bind="resources.pv.current" value="0" aria-label="PV atual" />
+                  <span>/</span>
+                  <input type="number" data-bind="resources.pv.max" value="0" min="0" aria-label="PV máximo" />
+                </div>
+                <div class="resource-controls right">
+                  <button type="button" data-res-step="pv" data-delta="1" aria-label="Aumentar PV em 1">&rsaquo;</button>
+                  <button type="button" data-res-step="pv" data-delta="5" aria-label="Aumentar PV em 5">&raquo;</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="resource-block" data-resource="pvTemp">
+              <div class="resource-title">PV TEMPORÁRIOS</div>
+              <div class="resource-bar theme-temp">
+                <div class="resource-fill" data-fill="pvTemp" style="width: 0%"></div>
+                <div class="resource-controls left">
+                  <button type="button" data-res-step="pvTemp" data-delta="-5" aria-label="Reduzir PV temporários em 5">&laquo;</button>
+                  <button type="button" data-res-step="pvTemp" data-delta="-1" aria-label="Reduzir PV temporários em 1">&lsaquo;</button>
+                </div>
+                <div class="resource-values">
+                  <input type="number" data-bind="resources.pvTemp.current" value="0" aria-label="PV temporários atual" />
+                  <span>/</span>
+                  <input type="number" data-bind="resources.pvTemp.max" value="0" min="0" aria-label="PV temporários máximo" />
+                </div>
+                <div class="resource-controls right">
+                  <button type="button" data-res-step="pvTemp" data-delta="1" aria-label="Aumentar PV temporários em 1">&rsaquo;</button>
+                  <button type="button" data-res-step="pvTemp" data-delta="5" aria-label="Aumentar PV temporários em 5">&raquo;</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="resource-block" data-resource="dadosVida">
+              <div class="resource-title">DADOS DE VIDA / RECURSO</div>
+              <div class="resource-bar theme-recurso">
+                <div class="resource-fill" data-fill="dadosVida" style="width: 0%"></div>
+                <div class="resource-controls left">
+                  <button type="button" data-res-step="dadosVida" data-delta="-5" aria-label="Reduzir Dados de Vida em 5">&laquo;</button>
+                  <button type="button" data-res-step="dadosVida" data-delta="-1" aria-label="Reduzir Dados de Vida em 1">&lsaquo;</button>
+                </div>
+                <div class="resource-values">
+                  <input type="number" data-bind="resources.dadosVida.current" value="0" aria-label="Dados de Vida atuais" />
+                  <span>/</span>
+                  <input type="number" data-bind="resources.dadosVida.max" value="0" min="0" aria-label="Dados de Vida máximos" />
+                </div>
+                <div class="resource-controls right">
+                  <button type="button" data-res-step="dadosVida" data-delta="1" aria-label="Aumentar Dados de Vida em 1">&rsaquo;</button>
+                  <button type="button" data-res-step="dadosVida" data-delta="5" aria-label="Aumentar Dados de Vida em 5">&raquo;</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- CLASSE DE ARMADURA (CA) / INICIATIVA / PERCEPÇÃO PASSIVA -->
+          <div class="defense-section">
+            <div class="defense-main">
+              <div class="shield-box" title="Classe de Armadura Total">
+                <svg viewBox="0 0 64 72" aria-hidden="true">
+                  <path d="M32 3 L60 12 V34 C60 51 47 63 32 69 C17 63 4 51 4 34 V12 Z" fill="none" stroke="#f0f0f2" stroke-width="3.2" stroke-linejoin="round" />
+                </svg>
+                <span id="ca-total" class="shield-value">0</span>
+              </div>
+
+              <div class="defense-formula">
+                <div class="defense-title">CLASSE DE ARMADURA</div>
+                <div class="formula-row">
+                  <span>=</span>
+                  <div class="formula-part">
+                    <input type="number" data-bind="defense.base" value="0" aria-label="CA base" />
+                    <small>Base</small>
+                  </div>
+                  <span>+</span>
+                  <span class="formula-des" id="ca-des-label">DES</span>
+                  <span>+</span>
+                  <div class="formula-part">
+                    <input type="number" data-bind="defense.escudo" value="0" aria-label="Bônus de escudo" />
+                    <small>Escudo</small>
+                  </div>
+                  <span>+</span>
+                  <div class="formula-part">
+                    <input type="number" data-bind="defense.outros" value="0" aria-label="Outros bônus de CA" />
+                    <small>Outros</small>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="defense-substats">
+              <div class="substat-box">
+                <span class="substat-label">INICIATIVA</span>
+                <input type="number" data-bind="defense.iniciativa" value="0" aria-label="Iniciativa" />
+              </div>
+              <div class="substat-box">
+                <span class="substat-label">PERC. PASSIVA</span>
+                <input type="number" data-bind="defense.percepcaoPassiva" value="0" aria-label="Percepção Passiva" />
+              </div>
+            </div>
+          </div>
+
+          <!-- CAMPOS SELECIONÁVEIS INFERIORES (SEM TEXTBOX) -->
+          <div class="notes-stack">
+            <div class="field-line compact select-line">
+              <label for="field-armadura">ARMADURA</label>
+              <select id="field-armadura" data-bind="details.armadura">
+                <option value="">Selecionar...</option>
+              </select>
+            </div>
+
+            <div class="field-line compact multi-line" data-multi="resistencias">
+              <label>RESISTÊNCIAS</label>
+              <button type="button" class="multi-trigger" id="trigger-resistencias" aria-expanded="false">
+                <span class="multi-summary" id="summary-resistencias">Selecionar...</span>
+                <span class="caret" aria-hidden="true">▾</span>
+              </button>
+              <div class="multi-dropdown" id="dropdown-resistencias" hidden></div>
+            </div>
+
+            <div class="field-line compact multi-line" data-multi="proficiencias">
+              <label>PROFICIÊNCIAS</label>
+              <button type="button" class="multi-trigger" id="trigger-proficiencias" aria-expanded="false">
+                <span class="multi-summary" id="summary-proficiencias">Selecionar...</span>
+                <span class="caret" aria-hidden="true">▾</span>
+              </button>
+              <div class="multi-dropdown" id="dropdown-proficiencias" hidden></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- COLUNA DIREITA: SALVAGUARDAS E PERÍCIAS D&D 5e -->
+        <section class="col-right" data-section="skills">
+          <!-- Salvaguardas -->
+          <div class="saves-panel">
+            <div class="saves-header">SALVAGUARDAS (TESTES DE RESISTÊNCIA)</div>
+            <div class="saves-grid" id="saves-grid"></div>
+          </div>
+
+          <div class="skills-header">
+            <h2>PERÍCIAS</h2>
+            <input type="search" id="skills-filter" class="skills-filter" placeholder="Filtrar perícia..." aria-label="Filtrar perícias" />
+          </div>
+
+          <div class="skills-table" role="table" aria-label="Tabela de perícias de D&D 5e">
+            <div class="skills-thead" role="row">
+              <span class="col-icon" aria-hidden="true"></span>
+              <span class="col-name" role="columnheader">PERÍCIA</span>
+              <span class="col-attr" role="columnheader">ATRIB.</span>
+              <span class="col-bonus" role="columnheader">BÔNUS</span>
+              <span class="col-train" role="columnheader">Prof.</span>
+              <span class="col-other" role="columnheader">Outros</span>
+            </div>
+            <div id="skills-list" class="skills-tbody" role="rowgroup">
+              <!-- Linhas geradas via app.js -->
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- ABA DE INVENTÁRIO -->
+      <section class="inventory-section" data-section="inventory">
+        <div class="inventory-top-grid">
+          <!-- Moedas D&D 5e -->
+          <div class="inv-card">
+            <div class="inv-card-header">
+              <h3>MOEDAS</h3>
+              <span class="inv-total-gold" id="inv-total-gold">Total: 0 PO</span>
+            </div>
+            <div class="coins-grid">
+              <div class="coin-box">
+                <label for="coin-pc">PC</label>
+                <input id="coin-pc" type="number" min="0" data-bind="inventory.coins.pc" value="0" aria-label="Peças de Cobre" />
+              </div>
+              <div class="coin-box">
+                <label for="coin-pp">PP</label>
+                <input id="coin-pp" type="number" min="0" data-bind="inventory.coins.pp" value="0" aria-label="Peças de Prata" />
+              </div>
+              <div class="coin-box">
+                <label for="coin-pe">PE</label>
+                <input id="coin-pe" type="number" min="0" data-bind="inventory.coins.pe" value="0" aria-label="Peças de Electro" />
+              </div>
+              <div class="coin-box gold">
+                <label for="coin-po">PO</label>
+                <input id="coin-po" type="number" min="0" data-bind="inventory.coins.po" value="0" aria-label="Peças de Ouro" />
+              </div>
+              <div class="coin-box">
+                <label for="coin-pl">PL</label>
+                <input id="coin-pl" type="number" min="0" data-bind="inventory.coins.pl" value="0" aria-label="Peças de Platina" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Capacidade de Carga -->
+          <div class="inv-card">
+            <div class="inv-card-header">
+              <h3>CARGA E PESO</h3>
+              <span class="inv-weight-text" id="inv-weight-text">0 kg / 0 kg</span>
+            </div>
+            <div class="carry-bar-track">
+              <div class="carry-bar-fill" id="inv-weight-fill" style="width: 0%"></div>
+            </div>
+            <div class="carry-meta">
+              <span id="inv-carry-note">Capacidade baseada em Força (FOR × 7,5 kg)</span>
+              <button type="button" id="btn-add-class-kit" class="tool-btn small-btn" hidden>Adicionar kit da classe</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Adicionar Item -->
+        <div class="inv-card inv-add-card">
+          <div class="inv-preset-row">
+            <label for="inv-preset-select">CATÁLOGO D&amp;D</label>
+            <select id="inv-preset-select">
+              <option value="">Selecionar item predefinido...</option>
+            </select>
+            <button type="button" id="btn-add-preset" class="tool-btn">Adicionar item</button>
+          </div>
+
+          <form id="inv-custom-form" class="inv-custom-form">
+            <div class="inv-field span-name">
+              <label for="inv-item-name">NOME DO ITEM</label>
+              <input type="text" id="inv-item-name" placeholder="Ex: Espada Longa" required />
+            </div>
+
+            <div class="inv-field">
+              <label for="inv-item-cat">CATEGORIA</label>
+              <select id="inv-item-cat">
+                <option value="Equipamento">Equipamento</option>
+                <option value="Arma">Arma</option>
+                <option value="Armadura">Armadura / Escudo</option>
+                <option value="Poção">Poção / Consumível</option>
+                <option value="Tesouro">Tesouro / Outro</option>
+              </select>
+            </div>
+
+            <div class="inv-field">
+              <label for="inv-item-qty">QUANTIDADE</label>
+              <input type="number" id="inv-item-qty" min="1" value="1" />
+            </div>
+
+            <div class="inv-field">
+              <label for="inv-item-weight">PESO (KG)</label>
+              <input type="number" id="inv-item-weight" min="0" step="0.1" value="0" />
+            </div>
+
+            <div class="inv-field">
+              <label for="inv-item-dice-count">Nº DE DADOS</label>
+              <select id="inv-item-dice-count">
+                <option value="0">0 (Sem dano)</option>
+                <option value="1">1</option>
+                <option value="2">2</option>
+                <option value="3">3</option>
+                <option value="4">4</option>
+                <option value="5">5</option>
+                <option value="6">6</option>
+                <option value="8">8</option>
+                <option value="10">10</option>
+              </select>
+            </div>
+
+            <div class="inv-field">
+              <label for="inv-item-dice-faces">FACES DO DADO</label>
+              <select id="inv-item-dice-faces">
+                <option value="0">—</option>
+                <option value="4">d4</option>
+                <option value="6">d6</option>
+                <option value="8">d8</option>
+                <option value="10">d10</option>
+                <option value="12">d12</option>
+                <option value="20">d20</option>
+                <option value="100">d100</option>
+              </select>
+            </div>
+
+            <div class="inv-field">
+              <label for="inv-item-damage-type">TIPO DE DANO</label>
+              <select id="inv-item-damage-type">
+                <option value="">Nenhum</option>
+                <option value="Cortante">Cortante</option>
+                <option value="Perfurante">Perfurante</option>
+                <option value="Contundente">Contundente</option>
+                <option value="Fogo">Fogo</option>
+                <option value="Frio">Frio</option>
+                <option value="Elétrico">Elétrico</option>
+                <option value="Ácido">Ácido</option>
+                <option value="Veneno">Veneno</option>
+                <option value="Necrótico">Necrótico</option>
+                <option value="Radiante">Radiante</option>
+                <option value="Psíquico">Psíquico</option>
+                <option value="Trovejante">Trovejante</option>
+                <option value="Energia">Energia</option>
+                <option value="Cura">Cura</option>
+              </select>
+            </div>
+
+            <div class="inv-field span-notes">
+              <label for="inv-item-notes">NOTAS / PROPRIEDADES</label>
+              <input type="text" id="inv-item-notes" placeholder="Ex: Versátil (1d10), Leve..." />
+            </div>
+
+            <div class="inv-field inv-submit-wrap">
+              <button type="submit" class="tool-btn primary-btn">+ Criar Item</button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Lista de Itens -->
+        <div class="inv-card">
+          <div class="inv-list-header">
+            <h3>ITENS (<span id="inv-items-count">0</span>)</h3>
+            <div class="inv-filters">
+              <select id="inv-filter-cat" aria-label="Filtrar por categoria">
+                <option value="">Todas categorias</option>
+                <option value="Arma">Armas</option>
+                <option value="Armadura">Armaduras / Escudos</option>
+                <option value="Poção">Poções / Consumíveis</option>
+                <option value="Equipamento">Equipamentos</option>
+                <option value="Tesouro">Tesouros / Outros</option>
+              </select>
+              <input type="search" id="inv-filter-search" placeholder="Buscar item..." aria-label="Buscar item" />
+            </div>
+          </div>
+
+          <div id="inv-items-list" class="inv-items-list">
+            <div class="inv-empty" id="inv-empty-state">
+              Nenhum item no inventário. Selecione um item do catálogo ou adicione um item acima.
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="conditions-section" data-section="conditions" aria-label="Condições do jogador">
+        <div class="inv-card conditions-card">
+          <div class="inv-card-header">
+            <h3>CONDIÇÕES DO JOGADOR</h3>
+            <span class="conditions-hint">0 = bem • 100 = crítico</span>
+          </div>
+          <div class="conditions-grid">
+            <div class="resource-block">
+              <div class="resource-title">SEDE</div>
+              <div class="resource-bar theme-condition">
+                <div class="resource-fill" data-fill="condition-thirst" style="width: 0%"></div>
+                <div class="resource-controls left">
+                  <button type="button" data-res-step="thirst" data-delta="-5" aria-label="Reduzir sede em 5">&laquo;</button>
+                  <button type="button" data-res-step="thirst" data-delta="-1" aria-label="Reduzir sede em 1">&lsaquo;</button>
+                </div>
+                <div class="resource-values">
+                  <input type="number" data-bind="conditions.thirst.current" min="0" max="100" value="0" aria-label="Nível de sede" />
+                  <span>/</span>
+                  <input type="number" data-bind="conditions.thirst.max" min="1" max="100" value="100" aria-label="Limite de sede" />
+                </div>
+                <div class="resource-controls right">
+                  <button type="button" data-res-step="thirst" data-delta="1" aria-label="Aumentar sede em 1">&rsaquo;</button>
+                  <button type="button" data-res-step="thirst" data-delta="5" aria-label="Aumentar sede em 5">&raquo;</button>
+                </div>
+              </div>
+            </div>
+            <div class="resource-block">
+              <div class="resource-title">FOME</div>
+              <div class="resource-bar theme-condition">
+                <div class="resource-fill" data-fill="condition-hunger" style="width: 0%"></div>
+                <div class="resource-controls left">
+                  <button type="button" data-res-step="hunger" data-delta="-5" aria-label="Reduzir fome em 5">&laquo;</button>
+                  <button type="button" data-res-step="hunger" data-delta="-1" aria-label="Reduzir fome em 1">&lsaquo;</button>
+                </div>
+                <div class="resource-values">
+                  <input type="number" data-bind="conditions.hunger.current" min="0" max="100" value="0" aria-label="Nível de fome" />
+                  <span>/</span>
+                  <input type="number" data-bind="conditions.hunger.max" min="1" max="100" value="100" aria-label="Limite de fome" />
+                </div>
+                <div class="resource-controls right">
+                  <button type="button" data-res-step="hunger" data-delta="1" aria-label="Aumentar fome em 1">&rsaquo;</button>
+                  <button type="button" data-res-step="hunger" data-delta="5" aria-label="Aumentar fome em 5">&raquo;</button>
+                </div>
+              </div>
+            </div>
+            <div class="resource-block">
+              <div class="resource-title">SONO</div>
+              <div class="resource-bar theme-condition">
+                <div class="resource-fill" data-fill="condition-sleep" style="width: 0%"></div>
+                <div class="resource-controls left">
+                  <button type="button" data-res-step="sleep" data-delta="-5" aria-label="Reduzir sono em 5">&laquo;</button>
+                  <button type="button" data-res-step="sleep" data-delta="-1" aria-label="Reduzir sono em 1">&lsaquo;</button>
+                </div>
+                <div class="resource-values">
+                  <input type="number" data-bind="conditions.sleep.current" min="0" max="100" value="0" aria-label="Nível de sono" />
+                  <span>/</span>
+                  <input type="number" data-bind="conditions.sleep.max" min="1" max="100" value="100" aria-label="Limite de sono" />
+                </div>
+                <div class="resource-controls right">
+                  <button type="button" data-res-step="sleep" data-delta="1" aria-label="Aumentar sono em 1">&rsaquo;</button>
+                  <button type="button" data-res-step="sleep" data-delta="5" aria-label="Aumentar sono em 5">&raquo;</button>
+                </div>
+              </div>
+            </div>
+            <div class="resource-block">
+              <div class="resource-title">FADIGA</div>
+              <div class="resource-bar theme-condition">
+                <div class="resource-fill" data-fill="condition-fatigue" style="width: 0%"></div>
+                <div class="resource-controls left">
+                  <button type="button" data-res-step="fatigue" data-delta="-5" aria-label="Reduzir fadiga em 5">&laquo;</button>
+                  <button type="button" data-res-step="fatigue" data-delta="-1" aria-label="Reduzir fadiga em 1">&lsaquo;</button>
+                </div>
+                <div class="resource-values">
+                  <input type="number" data-bind="conditions.fatigue.current" min="0" max="100" value="0" aria-label="Nível de fadiga" />
+                  <span>/</span>
+                  <input type="number" data-bind="conditions.fatigue.max" min="1" max="100" value="100" aria-label="Limite de fadiga" />
+                </div>
+                <div class="resource-controls right">
+                  <button type="button" data-res-step="fatigue" data-delta="1" aria-label="Aumentar fadiga em 1">&rsaquo;</button>
+                  <button type="button" data-res-step="fatigue" data-delta="5" aria-label="Aumentar fadiga em 5">&raquo;</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="session-lock-overlay" class="session-lock-overlay" role="alert" aria-live="assertive">
+    <div class="session-lock-card">
+      <svg class="session-lock-icon" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M7 10V7a5 5 0 0 1 10 0v3M6 10h12v11H6z" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" />
+      </svg>
+      <h1 id="session-lock-title">Verificando sessão...</h1>
+      <p id="session-lock-message">Aguarde enquanto confirmamos o estado da sessão com o Firebase.</p>
+    </div>
+  </div>
+
+  <!-- Toast de rolagem de dados -->
+  <div id="dice-toast" class="dice-toast" role="status" aria-live="polite" hidden>
+    <div class="dice-toast-header">
+      <strong id="dice-toast-title">Teste</strong>
+      <button type="button" id="dice-toast-close" aria-label="Fechar">&times;</button>
+    </div>
+    <div id="dice-toast-body" class="dice-toast-body"></div>
+  </div>
+
+  <script src="./js/app.js"></script>
+  <script type="module" src="./js/firebase-sync.js"></script>
+  <script src="./js/register-sw.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,45 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "users": {
+      ".indexOn": ["name"],
+      ".write": false
+    },
+    "campaign": {
+      "session": {
+        "active": {
+          ".read": "auth != null",
+          ".write": "auth != null && auth.uid == 'aqcSZMqKQHeFkc7bGmBAhrUjksF3'",
+          ".validate": "newData.isBoolean()"
+        }
+      },
+      "sheets": {
+        ".read": "auth != null && auth.uid == 'aqcSZMqKQHeFkc7bGmBAhrUjksF3'",
+        "$sheetId": {
+          ".read": "auth != null && (auth.uid == 'aqcSZMqKQHeFkc7bGmBAhrUjksF3' || !data.exists() || data.child('ownerUid').val() == auth.uid || data.child('assignedPlayerUid').val() == auth.uid)",
+          ".write": "auth != null && (auth.uid == 'aqcSZMqKQHeFkc7bGmBAhrUjksF3' || (root.child('campaign/session/active').val() == true && ((!data.exists() || data.child('ownerUid').val() == auth.uid || data.child('assignedPlayerUid').val() == auth.uid) && (!newData.exists() || newData.child('ownerUid').val() == auth.uid))))",
+          ".validate": "!newData.exists() || (newData.hasChildren(['ownerUid', 'identity', 'attributes', 'status', 'resources', 'defense']) && newData.child('ownerUid').isString() && (auth.uid == 'aqcSZMqKQHeFkc7bGmBAhrUjksF3' || newData.child('ownerUid').val() == auth.uid) && (!newData.child('assignedPlayerUid').exists() || newData.child('assignedPlayerUid').isString()) && (!newData.child('assignedPlayerEmail').exists() || newData.child('assignedPlayerEmail').isString()) && (!newData.child('assignedPlayerUid').exists() || newData.child('assignedPlayerUid').val() == '' || newData.child('assignedPlayerUid').val() == newData.child('ownerUid').val()) && (!newData.child('avatar').exists() || newData.child('avatar').isString()) && (!newData.child('avatar').exists() || newData.child('avatar').val() == '' || newData.child('avatar').val().matches(/^https:\\/\\/res[.]cloudinary[.]com\\/dvosyomdy\\/image\\/upload\\/.*$/)))"
+        }
+      },
+      "rolls": {
+        ".read": "auth != null",
+        ".write": "auth != null && auth.uid == 'aqcSZMqKQHeFkc7bGmBAhrUjksF3'",
+        ".indexOn": ["timestamp"],
+        "$rollId": {
+          ".read": "auth != null && (auth.uid == 'aqcSZMqKQHeFkc7bGmBAhrUjksF3' || data.child('uid').val() == auth.uid)",
+          ".write": "auth != null && (auth.uid == 'aqcSZMqKQHeFkc7bGmBAhrUjksF3' || (root.child('campaign/session/active').val() == true && !data.exists() && newData.child('uid').val() == auth.uid))",
+          ".validate": "!newData.exists() || (newData.hasChildren(['uid', 'author', 'label', 'total', 'timestamp']) && newData.child('uid').isString() && (auth.uid == 'aqcSZMqKQHeFkc7bGmBAhrUjksF3' || newData.child('uid').val() == auth.uid) && newData.child('author').isString() && newData.child('label').isString() && newData.child('total').isNumber() && newData.child('timestamp').isNumber())"
+        }
+      },
+      "presence": {
+        ".read": "auth != null && auth.uid == 'aqcSZMqKQHeFkc7bGmBAhrUjksF3'",
+        "$uid": {
+          ".read": "auth != null && (auth.uid == 'aqcSZMqKQHeFkc7bGmBAhrUjksF3' || $uid == auth.uid)",
+          ".write": "auth != null && $uid == auth.uid",
+          ".validate": "!newData.exists() || (newData.hasChildren(['online', 'sheetId', 'lastSeen']) && newData.child('sheetId').isString())"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,30 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isDm() {
+      return request.auth != null
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.badge == "dm";
+    }
+
+    match /users/{userId} {
+      allow get: if request.auth != null && request.auth.uid == userId;
+    }
+
+    match /playerAccounts/{playerUid} {
+      allow read: if isDm();
+    }
+
+    match /sheets/{sheetId} {
+      allow read: if isDm()
+        || (request.auth != null
+          && (resource.data.ownerUid == request.auth.uid
+            || resource.data.assignedPlayerUid == request.auth.uid));
+      allow create, update: if isDm()
+        && (!('avatar' in request.resource.data)
+          || request.resource.data.avatar == ''
+          || (request.resource.data.avatar is string
+            && request.resource.data.avatar.matches('^https://res[.]cloudinary[.]com/dvosyomdy/image/upload/.*$')));
+      allow delete: if isDm();
+    }
+  }
+}
