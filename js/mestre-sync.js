@@ -57,6 +57,34 @@ const elBtnLogout = document.getElementById("dm-btn-logout");
 const elSessionStatus = document.getElementById("dm-session-status");
 const elDiceSyncStatus = document.getElementById("dm-dice-sync-status");
 const elRollsCount = document.getElementById("dm-rolls-count");
+const elWeatherButtons = document.querySelectorAll(".dm-weather-btn");
+const elPlayerPrev = document.getElementById("dm-player-prev");
+const elPlayerNext = document.getElementById("dm-player-next");
+const WEATHER_EVENTS = {
+  dawn: "Amanhecer",
+  dusk: "Anoitecer",
+  rain: "Chuva",
+  storm: "Tempestade",
+};
+
+function updatePlayerCarouselButtons() {
+  if (!elPlayersList) return;
+  if (elPlayerPrev) elPlayerPrev.disabled = elPlayersList.scrollLeft <= 2;
+  if (elPlayerNext) {
+    elPlayerNext.disabled =
+      elPlayersList.scrollLeft + elPlayersList.clientWidth >= elPlayersList.scrollWidth - 2;
+  }
+}
+
+elPlayerPrev?.addEventListener("click", () => {
+  elPlayersList.scrollBy({ left: -Math.max(220, elPlayersList.clientWidth * 0.85), behavior: "smooth" });
+});
+
+elPlayerNext?.addEventListener("click", () => {
+  elPlayersList.scrollBy({ left: Math.max(220, elPlayersList.clientWidth * 0.85), behavior: "smooth" });
+});
+
+elPlayersList?.addEventListener("scroll", updatePlayerCarouselButtons, { passive: true });
 
 function setStatus(text, mode = "offline") {
   if (elStatusPill) {
@@ -357,6 +385,7 @@ function renderPlayersList() {
 
   if (!entries.length) {
     elPlayersList.innerHTML = '<div class="mp-empty">Nenhum jogador conectado ainda. Assim que um jogador abrir a ficha, ele aparecerá aqui em tempo real.</div>';
+    requestAnimationFrame(updatePlayerCarouselButtons);
     return;
   }
 
@@ -534,6 +563,7 @@ function renderPlayersList() {
     card.appendChild(actions);
     elPlayersList.appendChild(card);
   }
+  requestAnimationFrame(updatePlayerCarouselButtons);
 }
 
 function renderRollsFeed() {
@@ -630,6 +660,17 @@ async function initMaster(uid) {
   );
 
   onValue(
+    ref(rtdb, "campaign/weatherEvent"),
+    (snap) => {
+      const weather = snap.val();
+      elWeatherButtons.forEach((button) => {
+        button.classList.toggle("active", Boolean(weather?.type && button.dataset.weather === weather.type));
+      });
+    },
+    (err) => showError(`Erro ao sincronizar clima: ${err?.message || err}`)
+  );
+
+  onValue(
     rtdbQuery(ref(rtdb, "campaign/rolls"), limitToLast(30)),
     (snap) => {
       const data = snap.val() || {};
@@ -710,6 +751,32 @@ elBtnSessionLock?.addEventListener("click", async () => {
     isChangingSession = false;
     renderSessionControl();
   }
+});
+
+elWeatherButtons.forEach((button) => {
+  button.addEventListener("click", async () => {
+    if (!isReady) {
+      showError("Aguarde a conexão com o Firebase antes de alterar o clima.");
+      return;
+    }
+
+    const type = button.dataset.weather;
+    if (!WEATHER_EVENTS[type]) return;
+
+    elWeatherButtons.forEach((item) => item.classList.remove("active"));
+    button.classList.add("active");
+    try {
+      await set(ref(rtdb, "campaign/weatherEvent"), {
+        type,
+        label: WEATHER_EVENTS[type],
+        timestamp: Date.now(),
+      });
+      showError("");
+    } catch (err) {
+      console.error("Erro ao alterar o clima:", err);
+      showError(`Não foi possível alterar o clima no Firebase: ${err?.message || err}`);
+    }
+  });
 });
 
 elBtnLogout?.addEventListener("click", async () => {

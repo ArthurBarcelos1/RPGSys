@@ -692,7 +692,63 @@
     { name: "Tocha", category: "Equipamento", weight: 0.5, diceCount: 1, diceFaces: 4, damageType: "Fogo", notes: "Luz plena 6m, penumbra +6m (1h)" },
     { name: "Ferramentas de Ladrão", category: "Equipamento", weight: 0.5, diceCount: 0, diceFaces: 0, damageType: "", notes: "Abrir fechaduras e desarmar armadilhas" },
     { name: "Foco Druídico / Símbolo Sagrado", category: "Equipamento", weight: 0.5, diceCount: 0, diceFaces: 0, damageType: "", notes: "Foco de conjuração" },
-  ];
+    { name: "Alicate de Reparo", category: "Equipamento", weight: 0.4, diceCount: 0, diceFaces: 0, damageType: "", notes: "Ajustar peças, dobrar arames e fazer pequenos reparos" },
+    { name: "Algema", category: "Equipamento", weight: 0.6, diceCount: 0, diceFaces: 0, damageType: "", notes: "Contém um par de pulsos; requer chave ou ferramenta para abrir" },
+    { name: "Anzol", category: "Equipamento", weight: 0.05, diceCount: 0, diceFaces: 0, damageType: "", notes: "Usado com linha para pesca" },
+    { name: "Apito", category: "Equipamento", weight: 0.05, diceCount: 0, diceFaces: 0, damageType: "", notes: "Sinal sonoro audível a longa distância" },
+    { name: "Aparelho de Escuta", category: "Equipamento", weight: 0.3, diceCount: 0, diceFaces: 0, damageType: "", notes: "Amplifica sons do outro lado de portas e paredes finas" },
+    { name: "Balde Dobrável", category: "Equipamento", weight: 0.4, diceCount: 0, diceFaces: 0, damageType: "", notes: "Recipiente flexível para água, coleta ou transporte" },
+    { name: "Bastão de Sinalização", category: "Equipamento", weight: 0.1, diceCount: 0, diceFaces: 0, damageType: "", notes: "Produz luz colorida por alguns minutos" },
+    { name: "Bateria Portátil", category: "Equipamento", weight: 0.3, diceCount: 0, diceFaces: 0, damageType: "", notes: "Fonte de energia para pequenos aparelhos" },
+    { name: "Binóculo Compacto", category: "Equipamento", weight: 0.5, diceCount: 0, diceFaces: 0, damageType: "", notes: "Aproxima objetos distantes; útil para vigiar e explorar" },
+    { name: "Bússola", category: "Equipamento", weight: 0.1, diceCount: 0, diceFaces: 0, damageType: "", notes: "Indica o norte magnético" },
+    { name: "Caderno Impermeável", category: "Equipamento", weight: 0.25, diceCount: 0, diceFaces: 0, damageType: "", notes: "Anotações e mapas resistentes à água" },
+    { name: "Cadeado", category: "Equipamento", weight: 0.5, diceCount: 0, diceFaces: 0, damageType: "", notes: "Trava baús, portas e correntes; inclui uma chave" },
+    { name: "Cantil", category: "Equipamento", weight: 0.5, diceCount: 0, diceFaces: 0, damageType: "", notes: "Armazena até 1 litro de líquido" },
+    { name: "Capa de Chuva", category: "Equipamento", weight: 0.7, diceCount: 0, diceFaces: 0, damageType: "", notes: "Protege roupas e equipamentos de chuva leve" },
+    { name: "Canivete Multiuso", category: "Equipamento", weight: 0.2, diceCount: 0, diceFaces: 0, damageType: "", notes: "Pequena lâmina, tesoura e ferramentas básicas" },
+    { name: "Caneca Metálica", category: "Equipamento", weight: 0.2, diceCount: 0, diceFaces: 0, damageType: "", notes: "Recipiente resistente para beber ou aquecer líquidos" },
+    { name: "Cartucho Filtrante", category: "Equipamento", weight: 0.2, diceCount: 0, diceFaces: 0, damageType: "", notes: "Peça de reposição para máscara ou filtro portátil" },
+    { name: "Corda de Escalada (30 m)", category: "Equipamento", weight: 6, diceCount: 0, diceFaces: 0, damageType: "", notes: "Corda reforçada com marcações de distância" },
+    { name: "Curativo Compressivo", category: "Poção", weight: 0.1, diceCount: 0, diceFaces: 0, damageType: "Cura", notes: "Ajuda a conter sangramentos; não substitui tratamento" },
+    { name: "Estojo de Primeiros Socorros", category: "Equipamento", weight: 1, diceCount: 0, diceFaces: 0, damageType: "", notes: "Gaze, tesoura, pinças e materiais básicos para curativos" },
+    { name: "Filtro Portátil de Água", category: "Equipamento", weight: 0.4, diceCount: 0, diceFaces: 0, damageType: "", notes: "Filtra sedimentos e impurezas de água coletada" },
+    { name: "Fita Adesiva Reforçada", category: "Equipamento", weight: 0.3, diceCount: 0, diceFaces: 0, damageType: "", notes: "Reparos rápidos, vedação e fixação de objetos" },
+    { name: "Gancho de Escalada", category: "Equipamento", weight: 1, diceCount: 0, diceFaces: 0, damageType: "", notes: "Pode ser preso a uma corda para alcançar saliências" },
+    { name: "Giz de Marcação", category: "Equipamento", weight: 0.05, diceCount: 0, diceFaces: 0, damageType: "", notes: "Marca trilhas, portas e pontos de referência" },
+    { name: "Garrafa Térmica", category: "Equipamento", weight: 0.5, diceCount: 0, diceFaces: 0, damageType: "", notes: "Mantém bebidas quentes ou frias por várias horas" },
+    { name: "Kit de Costura", category: "Equipamento", weight: 0.2, diceCount: 0, diceFaces: 0, damageType: "", notes: "Agulhas, linha, botões e pequenos remendos" },
+    { name: "Kit de Disfarce", category: "Equipamento", weight: 1, diceCount: 0, diceFaces: 0, damageType: "", notes: "Tintas, peruca e acessórios para alterar a aparência" },
+    { name: "Kit de Pesca", category: "Equipamento", weight: 0.8, diceCount: 0, diceFaces: 0, damageType: "", notes: "Linha, anzóis, boias e iscas artificiais" },
+    { name: "Kit de Primeiros Socorros", category: "Equipamento", weight: 1.2, diceCount: 0, diceFaces: 0, damageType: "", notes: "Suprimentos para limpar e tratar ferimentos leves" },
+    { name: "Lanterna", category: "Equipamento", weight: 0.6, diceCount: 0, diceFaces: 0, damageType: "", notes: "Ilumina uma área à frente; requer bateria ou combustível" },
+    { name: "Lente de Aumento", category: "Equipamento", weight: 0.1, diceCount: 0, diceFaces: 0, damageType: "", notes: "Ajuda a examinar detalhes pequenos e inscrições" },
+    { name: "Lona Impermeável", category: "Equipamento", weight: 2, diceCount: 0, diceFaces: 0, damageType: "", notes: "Cobertura para carga, abrigo ou proteção contra chuva" },
+    { name: "Mapa Regional", category: "Equipamento", weight: 0.2, diceCount: 0, diceFaces: 0, damageType: "", notes: "Representa estradas, rios e localidades conhecidas" },
+    { name: "Máscara contra Fumaça", category: "Equipamento", weight: 0.5, diceCount: 0, diceFaces: 0, damageType: "", notes: "Reduz a inalação de fumaça e partículas por tempo limitado" },
+    { name: "Manta Térmica", category: "Equipamento", weight: 0.15, diceCount: 0, diceFaces: 0, damageType: "", notes: "Leve e compacta; ajuda a conservar calor corporal" },
+    { name: "Óculos de Proteção", category: "Equipamento", weight: 0.2, diceCount: 0, diceFaces: 0, damageType: "", notes: "Protege os olhos de poeira, faíscas e respingos" },
+    { name: "Pá Dobrável", category: "Equipamento", weight: 1.2, diceCount: 0, diceFaces: 0, damageType: "", notes: "Compacta para escavar, abrir valas ou remover entulho" },
+    { name: "Pederneira", category: "Equipamento", weight: 0.1, diceCount: 0, diceFaces: 0, damageType: "", notes: "Produz faíscas para acender fogo" },
+    { name: "Pé de Cabra", category: "Equipamento", weight: 2.5, diceCount: 0, diceFaces: 0, damageType: "", notes: "Alavanca para abrir caixas, portas e remover tábuas" },
+    { name: "Pílulas Purificadoras", category: "Poção", weight: 0.05, diceCount: 0, diceFaces: 0, damageType: "", notes: "Tratam pequenas quantidades de água; uso único por dose" },
+    { name: "Pincel e Tinta", category: "Equipamento", weight: 0.4, diceCount: 0, diceFaces: 0, damageType: "", notes: "Para escrever, pintar símbolos ou marcar superfícies" },
+    { name: "Rádio Comunicador", category: "Equipamento", weight: 0.4, diceCount: 0, diceFaces: 0, damageType: "", notes: "Comunicação a curta distância; pode exigir recarga" },
+    { name: "Rede de Captura", category: "Equipamento", weight: 2, diceCount: 0, diceFaces: 0, damageType: "", notes: "Rede dobrável para capturar ou imobilizar criaturas pequenas" },
+    { name: "Saco de Dormir", category: "Equipamento", weight: 1.5, diceCount: 0, diceFaces: 0, damageType: "", notes: "Isolamento básico para dormir ao ar livre" },
+    { name: "Saco Estanque", category: "Equipamento", weight: 0.3, diceCount: 0, diceFaces: 0, damageType: "", notes: "Mantém documentos e objetos secos" },
+    { name: "Serrote Compacto", category: "Equipamento", weight: 0.8, diceCount: 0, diceFaces: 0, damageType: "", notes: "Serra dobrável para madeira e galhos" },
+    { name: "Sinalizador Luminoso", category: "Equipamento", weight: 0.2, diceCount: 0, diceFaces: 0, damageType: "", notes: "Emite luz intensa para sinalização por alguns minutos" },
+    { name: "Spray Antisséptico", category: "Poção", weight: 0.15, diceCount: 0, diceFaces: 0, damageType: "", notes: "Limpa pequenos ferimentos; frasco de uso limitado" },
+    { name: "Talabarte de Segurança", category: "Equipamento", weight: 0.8, diceCount: 0, diceFaces: 0, damageType: "", notes: "Prende o usuário a uma corda ou ponto de ancoragem" },
+    { name: "Tenda Leve", category: "Equipamento", weight: 2.5, diceCount: 0, diceFaces: 0, damageType: "", notes: "Abrigo compacto para uma ou duas pessoas" },
+    { name: "Termômetro", category: "Equipamento", weight: 0.1, diceCount: 0, diceFaces: 0, damageType: "", notes: "Mede a temperatura do ambiente ou de líquidos" },
+    { name: "Trava Portátil de Porta", category: "Equipamento", weight: 0.3, diceCount: 0, diceFaces: 0, damageType: "", notes: "Reforça temporariamente uma porta fechada" },
+    { name: "Tubo de Respiração", category: "Equipamento", weight: 0.3, diceCount: 0, diceFaces: 0, damageType: "", notes: "Permite respirar com o rosto próximo à superfície da água" },
+    { name: "Vara Telescópica", category: "Equipamento", weight: 1, diceCount: 0, diceFaces: 0, damageType: "", notes: "Alcança locais altos ou distantes; pode servir como haste de sondagem" },
+    { name: "Vela", category: "Equipamento", weight: 0.1, diceCount: 0, diceFaces: 0, damageType: "", notes: "Fonte de luz fraca e portátil" },
+    { name: "Vendas", category: "Poção", weight: 0.1, diceCount: 0, diceFaces: 0, damageType: "Cura", notes: "Rolo de tecido para cobrir ferimentos ou imobilizar" },
+  ].sort((a, b) => a.name.localeCompare(b.name, "pt-BR"));
 
   const CLASS_STARTING_KITS = {
     "Artífice": ["Espada Curta", "Ferramentas de Ladrão", "Escudo", "Mochila", "Ração de Viagem (1 dia)"],
@@ -1527,13 +1583,6 @@
       row.className = `inv-item-row${item.equipped ? " equipped" : ""}`;
       row.dataset.itemId = item.id;
 
-      const check = document.createElement("input");
-      check.type = "checkbox";
-      check.className = "inv-equip-check";
-      check.checked = item.equipped;
-      check.title = "Equipado";
-      check.setAttribute("aria-label", `Equipar ${item.name}`);
-
       const main = document.createElement("div");
       main.className = "inv-item-main";
       const title = document.createElement("span");
@@ -1550,6 +1599,10 @@
       const badge = document.createElement("span");
       badge.className = "inv-cat-badge";
       badge.textContent = item.category;
+
+      const metaBlock = document.createElement("div");
+      metaBlock.className = "inv-item-meta";
+      metaBlock.append(badge);
 
       const damageBlock = document.createElement("div");
       damageBlock.className = "inv-stat-block inv-damage-block";
@@ -1598,13 +1651,18 @@
       weightBlock.className = "inv-stat-block inv-weight-block";
       const weightLabel = document.createElement("span");
       weightLabel.className = "inv-stat-label";
-      weightLabel.textContent = "Peso";
+      weightLabel.textContent = "Peso:";
       const weightEl = document.createElement("span");
       weightEl.className = "inv-item-weight";
       weightEl.textContent = item.qty > 1
         ? `${formatKg(item.qty * item.weight)} (${formatKg(item.weight)}/un)`
         : formatKg(item.weight);
       weightBlock.append(weightLabel, weightEl);
+      metaBlock.append(weightBlock);
+
+      const detailsBlock = document.createElement("div");
+      detailsBlock.className = "inv-item-details";
+      detailsBlock.append(damageBlock, qtyBlock);
 
       const delBtn = document.createElement("button");
       delBtn.type = "button";
@@ -1614,7 +1672,7 @@
       delBtn.setAttribute("aria-label", `Remover ${item.name}`);
       delBtn.innerHTML = "&times;";
 
-      row.append(check, main, badge, damageBlock, qtyBlock, weightBlock, delBtn);
+      row.append(main, delBtn, metaBlock, detailsBlock);
       listEl.appendChild(row);
     }
   }
@@ -2179,13 +2237,6 @@
       const itemId = row.dataset.itemId;
       const idx = state.inventory.items.findIndex((it) => it.id === itemId);
       if (idx === -1) return;
-
-      if (event.target.matches(".inv-equip-check")) {
-        state.inventory.items[idx].equipped = event.target.checked;
-        updateInventoryUI();
-        saveState();
-        return;
-      }
 
       const qtyBtn = event.target.closest("[data-inv-qty]");
       if (qtyBtn) {

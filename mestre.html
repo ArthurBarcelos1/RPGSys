@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>RPGSys - DM</title>
-  <meta name="theme-color" content="#0a0a0c" />
+  <meta name="theme-color" content="#1c1c1e" />
   <link rel="manifest" href="./pwa/manifest.webmanifest" />
   <link rel="icon" type="image/png" sizes="192x192" href="./img/Icon_192px.png" />
   <link rel="apple-touch-icon" href="./img/Icon_192px.png" />
@@ -45,6 +45,7 @@
     <nav class="dm-workspace-tabs" role="tablist" aria-label="Seções do Mestre">
       <button id="dm-tab-campaign" class="dm-workspace-tab active" type="button" role="tab" aria-selected="true" aria-controls="dm-campaign-panel">Campanha</button>
       <button id="dm-tab-dice" class="dm-workspace-tab" type="button" role="tab" aria-selected="false" aria-controls="dm-dice-panel">Rolagem de dados</button>
+      <button id="dm-tab-weather" class="dm-workspace-tab" type="button" role="tab" aria-selected="false" aria-controls="dm-weather-panel">Clima / Tempo</button>
     </nav>
 
     <section id="dm-campaign-panel" class="dm-workspace-panel" role="tabpanel" aria-labelledby="dm-tab-campaign">
@@ -52,8 +53,12 @@
       <!-- PAINEL LATERAL: JOGADORES E FICHAS -->
       <aside class="dm-sidebar">
         <div class="inv-card">
-          <div class="inv-card-header">
+          <div class="inv-card-header dm-player-carousel-header">
             <h3>JOGADORES E FICHAS (<span id="dm-players-count">0</span>)</h3>
+            <div class="dm-player-carousel-actions" aria-label="Navegar pelas fichas">
+              <button type="button" id="dm-player-prev" aria-label="Ficha anterior">‹</button>
+              <button type="button" id="dm-player-next" aria-label="Próxima ficha">›</button>
+            </div>
           </div>
           <div id="dm-players-list" class="dm-players-list">
             <div class="mp-empty">Conectando ao Firebase...</div>
@@ -498,7 +503,7 @@
 
             <div class="inv-card inv-add-card">
               <div class="inv-preset-row">
-                <label for="inv-preset-select">CATÁLOGO D&amp;D</label>
+                <label for="inv-preset-select">CATÁLOGO DE ITENS</label>
                 <select id="inv-preset-select">
                   <option value="">Selecionar item predefinido...</option>
                 </select>
@@ -706,6 +711,43 @@
         </main>
       </section>
     </div>
+    </section>
+
+    <section id="dm-weather-panel" class="dm-workspace-panel dm-weather-panel" role="tabpanel" aria-labelledby="dm-tab-weather" hidden>
+      <header class="dm-dice-heading">
+        <div>
+          <h2>Clima / Tempo</h2>
+          <p>Altere o ambiente da cena e anuncie o clima aos jogadores em tempo real.</p>
+        </div>
+      </header>
+
+      <section class="inv-card dm-weather-card">
+        <div class="inv-card-header dm-weather-header">
+          <h3>CLIMA DA CAMPANHA</h3>
+          <div class="dm-weather-carousel-actions" aria-label="Navegar pelos climas">
+            <button type="button" id="dm-weather-prev" aria-label="Clima anterior">‹</button>
+            <button type="button" id="dm-weather-next" aria-label="Próximo clima">›</button>
+          </div>
+        </div>
+        <div class="dm-weather-actions" aria-label="Alterar clima da campanha">
+          <button type="button" class="dm-weather-btn" data-weather="dawn" aria-label="Amanhecer">
+            <span class="weather-icon" aria-hidden="true">☀</span>
+            <span>Amanhecer</span>
+          </button>
+          <button type="button" class="dm-weather-btn" data-weather="dusk" aria-label="Anoitecer">
+            <span class="weather-icon" aria-hidden="true">☾</span>
+            <span>Anoitecer</span>
+          </button>
+          <button type="button" class="dm-weather-btn" data-weather="rain" aria-label="Chuva">
+            <span class="weather-icon" aria-hidden="true">☂</span>
+            <span>Chuva</span>
+          </button>
+          <button type="button" class="dm-weather-btn" data-weather="storm" aria-label="Tempestade">
+            <span class="weather-icon" aria-hidden="true">ϟ</span>
+            <span>Tempestade</span>
+          </button>
+        </div>
+      </section>
     </section>
 
     <section id="dm-dice-panel" class="dm-workspace-panel dm-dice-panel" role="tabpanel" aria-labelledby="dm-tab-dice" hidden>

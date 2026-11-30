@@ -26,6 +26,8 @@ let isApplyingRemote = false;
 let hasLoadedRollHistory = false;
 const seenRollIds = new Set();
 let rtdbDebounceTimer = null;
+let hasLoadedWeather = false;
+let weatherAnimationTimer = null;
 
 const elStatusPill = document.getElementById("mp-status-pill");
 const elErrorBox = document.getElementById("mp-error-banner");
@@ -94,6 +96,40 @@ function renderSessionLock(message = "") {
     }
     setStatus("Sessão ativa • carregando ficha", "offline");
   }
+}
+
+function showWeatherAnimation(weather) {
+  const overlay = document.getElementById("weather-overlay");
+  const icon = document.getElementById("weather-icon");
+  const title = document.getElementById("weather-title");
+  const detail = document.getElementById("weather-detail");
+  if (!overlay || !icon || !title || !detail) return;
+
+  const content = {
+    dawn: { icon: "☀", title: "Amanhecer", detail: "A luz surge no horizonte" },
+    dusk: { icon: "☾", title: "Anoitecer", detail: "As sombras tomam conta" },
+    rain: { icon: "☂", title: "Chuva", detail: "A chuva começa a cair" },
+    storm: { icon: "ϟ", title: "Tempestade", detail: "Uma tempestade desaba" },
+  };
+  const event = content[weather?.type];
+  if (!event) return;
+
+  clearTimeout(weatherAnimationTimer);
+  overlay.hidden = false;
+  overlay.dataset.weather = weather.type;
+  overlay.classList.remove("is-visible");
+  void overlay.offsetWidth;
+  icon.textContent = event.icon;
+  title.textContent = event.title;
+  detail.textContent = event.detail;
+  overlay.classList.add("is-visible");
+
+  weatherAnimationTimer = setTimeout(() => {
+    overlay.classList.remove("is-visible");
+    setTimeout(() => {
+      overlay.hidden = true;
+    }, 280);
+  }, 6000);
 }
 
 function sanitizeSheetForCloud(sheetState) {
@@ -262,6 +298,22 @@ async function initPlayerSync(uid, email) {
       sessionActive = false;
       renderSessionLock(`Não foi possível verificar se a sessão está ativa: ${err?.message || err}`);
       showError(`Erro ao verificar sessão no Firebase: ${err?.message || err}`);
+    }
+  );
+
+  onValue(
+    ref(rtdb, "campaign/weatherEvent"),
+    (snap) => {
+      const weather = snap.val();
+      if (!hasLoadedWeather) {
+        hasLoadedWeather = true;
+        return;
+      }
+      if (weather && sessionActive) showWeatherAnimation(weather);
+    },
+    (err) => {
+      console.error("Erro ao sincronizar clima:", err);
+      showError(`Erro ao sincronizar o clima da campanha: ${err?.message || err}`);
     }
   );
 

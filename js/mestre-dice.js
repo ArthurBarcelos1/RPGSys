@@ -1,20 +1,53 @@
 const campaignTab = document.getElementById("dm-tab-campaign");
 const diceTab = document.getElementById("dm-tab-dice");
+const weatherTab = document.getElementById("dm-tab-weather");
 const campaignPanel = document.getElementById("dm-campaign-panel");
 const dicePanel = document.getElementById("dm-dice-panel");
+const weatherPanel = document.getElementById("dm-weather-panel");
 
 function activateMasterPanel(panelName) {
   const showDice = panelName === "dice";
-  campaignPanel.hidden = showDice;
+  const showWeather = panelName === "weather";
+  campaignPanel.hidden = showDice || showWeather;
   dicePanel.hidden = !showDice;
-  campaignTab.classList.toggle("active", !showDice);
+  weatherPanel.hidden = !showWeather;
+  campaignTab.classList.toggle("active", panelName === "campaign");
   diceTab.classList.toggle("active", showDice);
-  campaignTab.setAttribute("aria-selected", String(!showDice));
+  weatherTab.classList.toggle("active", showWeather);
+  campaignTab.setAttribute("aria-selected", String(panelName === "campaign"));
   diceTab.setAttribute("aria-selected", String(showDice));
+  weatherTab.setAttribute("aria-selected", String(showWeather));
+  if (showWeather) requestAnimationFrame(updateWeatherCarouselButtons);
 }
 
 campaignTab.addEventListener("click", () => activateMasterPanel("campaign"));
 diceTab.addEventListener("click", () => activateMasterPanel("dice"));
+weatherTab.addEventListener("click", () => activateMasterPanel("weather"));
+
+const weatherActions = document.querySelector(".dm-weather-actions");
+const weatherPrev = document.getElementById("dm-weather-prev");
+const weatherNext = document.getElementById("dm-weather-next");
+
+function updateWeatherCarouselButtons() {
+  if (!weatherActions) return;
+  if (weatherPrev) weatherPrev.disabled = weatherActions.scrollLeft <= 2;
+  if (weatherNext) {
+    weatherNext.disabled =
+      weatherActions.scrollLeft + weatherActions.clientWidth >= weatherActions.scrollWidth - 2;
+  }
+}
+
+weatherPrev?.addEventListener("click", () => {
+  weatherActions.scrollBy({ left: -188, behavior: "smooth" });
+});
+
+weatherNext?.addEventListener("click", () => {
+  weatherActions.scrollBy({ left: 188, behavior: "smooth" });
+});
+
+weatherActions?.addEventListener("scroll", updateWeatherCarouselButtons, { passive: true });
+window.addEventListener("resize", updateWeatherCarouselButtons);
+requestAnimationFrame(updateWeatherCarouselButtons);
 
 const dieChoices = Array.from(document.querySelectorAll(".dm-die-choice"));
 const dieImage = document.getElementById("dm-die-image");

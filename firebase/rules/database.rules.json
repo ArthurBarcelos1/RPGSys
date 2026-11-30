@@ -32,6 +32,11 @@
           ".validate": "!newData.exists() || (newData.hasChildren(['uid', 'author', 'label', 'total', 'timestamp']) && newData.child('uid').isString() && (auth.uid == 'aqcSZMqKQHeFkc7bGmBAhrUjksF3' || newData.child('uid').val() == auth.uid) && newData.child('author').isString() && newData.child('label').isString() && newData.child('total').isNumber() && newData.child('timestamp').isNumber())"
         }
       },
+      "weatherEvent": {
+        ".read": "auth != null",
+        ".write": "auth != null && auth.uid == 'aqcSZMqKQHeFkc7bGmBAhrUjksF3'",
+        ".validate": "!newData.exists() || (newData.hasChildren(['type', 'label', 'timestamp']) && newData.child('type').isString() && newData.child('type').val().matches(/^(dawn|dusk|rain|storm)$/) && newData.child('label').isString() && newData.child('timestamp').isNumber())"
+      },
       "presence": {
         ".read": "auth != null && auth.uid == 'aqcSZMqKQHeFkc7bGmBAhrUjksF3'",
         "$uid": {

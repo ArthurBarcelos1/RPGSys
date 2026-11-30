@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>RPGSys - Player</title>
-  <meta name="theme-color" content="#0a0a0c" />
+  <meta name="theme-color" content="#1c1c1e" />
   <link rel="manifest" href="./pwa/manifest.webmanifest" />
   <link rel="icon" type="image/png" sizes="192x192" href="./img/Icon_192px.png" />
   <link rel="apple-touch-icon" href="./img/Icon_192px.png" />
@@ -37,10 +37,6 @@
         <button type="button" class="tab-btn active" data-tab="all" role="tab" aria-selected="true">Ficha</button>
         <button type="button" class="tab-btn" data-tab="inventory" role="tab" aria-selected="false">Inventário</button>
         <button type="button" class="tab-btn" data-tab="conditions" role="tab" aria-selected="false">Condições</button>
-      </div>
-      <div class="toolbar-actions">
-        <span class="mp-status-pill offline" id="mp-status-pill">Conectando...</span>
-        <button type="button" id="btn-reset" class="tool-btn danger" title="Zerar todos os valores">Zerar</button>
       </div>
     </div>
 
@@ -485,7 +481,7 @@
         <!-- Adicionar Item -->
         <div class="inv-card inv-add-card">
           <div class="inv-preset-row">
-            <label for="inv-preset-select">CATÁLOGO D&amp;D</label>
+            <label for="inv-preset-select">CATÁLOGO DE ITENS</label>
             <select id="inv-preset-select">
               <option value="">Selecionar item predefinido...</option>
             </select>
@@ -701,6 +697,15 @@
       </svg>
       <h1 id="session-lock-title">Verificando sessão...</h1>
       <p id="session-lock-message">Aguarde enquanto confirmamos o estado da sessão com o Firebase.</p>
+    </div>
+  </div>
+
+  <div id="weather-overlay" class="weather-overlay" aria-live="assertive" aria-atomic="true" hidden>
+    <div class="weather-effect" aria-hidden="true"></div>
+    <div class="weather-announcement">
+      <span id="weather-icon" class="weather-announcement-icon"></span>
+      <strong id="weather-title"></strong>
+      <small id="weather-detail"></small>
     </div>
   </div>
 
