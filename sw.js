@@ -1,4 +1,4 @@
-const CACHE_NAME = "rpgsys-shell-v21.01.38";
+const CACHE_NAME = "rpgsys-shell-v2.52.38";
 const APP_SHELL = [
   "./",
   "index.html",

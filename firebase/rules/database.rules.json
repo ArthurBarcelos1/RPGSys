@@ -37,6 +37,14 @@
         ".write": "auth != null && auth.uid == 'aqcSZMqKQHeFkc7bGmBAhrUjksF3'",
         ".validate": "!newData.exists() || (newData.hasChildren(['type', 'label', 'timestamp']) && newData.child('type').isString() && newData.child('type').val().matches(/^(dawn|dusk|rain|storm)$/) && newData.child('label').isString() && newData.child('timestamp').isNumber())"
       },
+      "savingThrows": {
+        ".read": "auth != null && auth.uid == 'aqcSZMqKQHeFkc7bGmBAhrUjksF3'",
+        "$uid": {
+          ".read": "auth != null && (auth.uid == 'aqcSZMqKQHeFkc7bGmBAhrUjksF3' || auth.uid == $uid)",
+          ".write": "auth != null && auth.uid == 'aqcSZMqKQHeFkc7bGmBAhrUjksF3'",
+          ".validate": "!newData.exists() || (newData.hasChildren(['enabled', 'successes', 'failures', 'timestamp']) && newData.child('enabled').isBoolean() && newData.child('successes/0').isBoolean() && newData.child('successes/1').isBoolean() && newData.child('successes/2').isBoolean() && newData.child('failures/0').isBoolean() && newData.child('failures/1').isBoolean() && newData.child('failures/2').isBoolean() && newData.child('timestamp').isNumber())"
+        }
+      },
       "presence": {
         ".read": "auth != null && auth.uid == 'aqcSZMqKQHeFkc7bGmBAhrUjksF3'",
         "$uid": {

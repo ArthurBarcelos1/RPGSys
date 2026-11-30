@@ -34,6 +34,7 @@ let activeSheetId = "";
 let campaignSheets = {};
 let campaignPresence = {};
 let campaignRolls = [];
+let campaignSavingThrows = {};
 let rtdbDebounceTimer = null;
 let firestoreDebounceTimer = null;
 let playerAccounts = [];
@@ -509,6 +510,10 @@ function renderPlayersList() {
     });
     actions.appendChild(assignBtn);
 
+    if (assignedPlayerUid) {
+      actions.appendChild(createSavingThrowsControls(assignedPlayerUid));
+    }
+
     if (assignmentPickerSheetId === sheetId) {
       const picker = document.createElement("div");
       picker.className = "mp-assignment-picker";
@@ -671,6 +676,15 @@ async function initMaster(uid) {
   );
 
   onValue(
+    ref(rtdb, "campaign/savingThrows"),
+    (snap) => {
+      campaignSavingThrows = snap.val() || {};
+      renderPlayersList();
+    },
+    (err) => showError(`Erro ao sincronizar salvaguardas: ${err?.message || err}`)
+  );
+
+  onValue(
     rtdbQuery(ref(rtdb, "campaign/rolls"), limitToLast(30)),
     (snap) => {
       const data = snap.val() || {};
@@ -687,6 +701,7 @@ async function initMaster(uid) {
   isReady = true;
   setStatus("Mestre Online • Tempo Real", "master");
   renderSessionControl();
+  renderPlayersList();
 }
 
 window.addEventListener("rpg:change", (event) => {
@@ -752,6 +767,121 @@ elBtnSessionLock?.addEventListener("click", async () => {
     renderSessionControl();
   }
 });
+
+function normalizeSavingMarks(values) {
+  return [0, 1, 2].map((index) => values?.[index] === true);
+}
+
+function createSavingThrowsControls(uid) {
+  const saving = campaignSavingThrows[uid] || {};
+  const enabled = saving.enabled === true;
+  const successes = normalizeSavingMarks(saving.successes);
+  const failures = normalizeSavingMarks(saving.failures);
+  const controls = document.createElement("div");
+  controls.className = "mp-saving-controls";
+
+  const controlHeader = document.createElement("div");
+  controlHeader.className = "mp-saving-controls-header";
+  const toggleLabel = document.createElement("label");
+  toggleLabel.className = "saving-toggle mp-saving-toggle";
+  const toggleText = document.createElement("span");
+  toggleText.textContent = "Salvaguardas";
+  const toggle = document.createElement("input");
+  toggle.type = "checkbox";
+  toggle.checked = enabled;
+  toggle.disabled = !isReady;
+  toggle.setAttribute("aria-label", `Ativar salvaguardas para ${uid}`);
+  toggle.addEventListener("change", async (event) => {
+    event.stopPropagation();
+    if (!isReady) return;
+
+    try {
+      await set(ref(rtdb, `campaign/savingThrows/${uid}`), {
+        enabled: toggle.checked,
+        successes: successes.length === 3 ? successes : [false, false, false],
+        failures: failures.length === 3 ? failures : [false, false, false],
+        timestamp: Date.now(),
+      });
+      showError("");
+    } catch (err) {
+      console.error("Erro ao alterar salvaguardas:", err);
+      showError(`Não foi possível alterar as salvaguardas: ${err?.message || err}`);
+      renderPlayersList();
+    }
+  });
+  toggleLabel.append(toggleText, toggle);
+
+  const reset = document.createElement("button");
+  reset.type = "button";
+  reset.className = "tool-btn small-btn saving-reset-btn";
+  reset.textContent = "Zerar";
+  reset.title = "Zerar os marcadores deste jogador, mesmo com as salvaguardas desativadas";
+  reset.disabled = !isReady;
+  reset.addEventListener("click", async (event) => {
+    event.stopPropagation();
+    try {
+      await set(ref(rtdb, `campaign/savingThrows/${uid}`), {
+        enabled: toggle.checked,
+        successes: [false, false, false],
+        failures: [false, false, false],
+        timestamp: Date.now(),
+      });
+      showError("");
+    } catch (err) {
+      console.error("Erro ao resetar salvaguardas:", err);
+      showError(`Não foi possível resetar as salvaguardas: ${err?.message || err}`);
+      renderPlayersList();
+    }
+  });
+  controlHeader.append(toggleLabel, reset);
+  controls.appendChild(controlHeader);
+
+  if (enabled) {
+    const hint = document.createElement("span");
+    hint.className = "saving-board-hint";
+    hint.textContent = "Clique nos círculos para marcar o resultado.";
+    controls.appendChild(hint);
+
+    const board = document.createElement("div");
+    board.className = "saving-board";
+    for (const [result, values, label] of [
+      ["successes", successes, "Sucesso"],
+      ["failures", failures, "Falha"],
+    ]) {
+      const row = document.createElement("div");
+      row.className = "saving-row";
+      row.setAttribute("aria-label", label);
+      const rowLabel = document.createElement("span");
+      rowLabel.className = "saving-row-label";
+      rowLabel.textContent = result === "successes" ? "SUCESSOS" : "FALHAS";
+      row.appendChild(rowLabel);
+      for (let index = 0; index < 3; index += 1) {
+        const circle = document.createElement("button");
+        circle.type = "button";
+        circle.disabled = !isReady;
+        circle.className = `saving-circle saving-master-circle${values[index] === true ? ` is-${result === "successes" ? "success" : "failure"}` : ""}`;
+        circle.setAttribute("aria-label", `${label} ${index + 1}`);
+        circle.title = `${label} ${index + 1}`;
+        circle.addEventListener("click", async (event) => {
+          event.stopPropagation();
+          if (!isReady) return;
+          try {
+            await set(ref(rtdb, `campaign/savingThrows/${uid}/${result}/${index}`), values[index] !== true);
+            showError("");
+          } catch (err) {
+            console.error("Erro ao marcar salvaguarda:", err);
+            showError(`Não foi possível marcar a salvaguarda: ${err?.message || err}`);
+            renderPlayersList();
+          }
+        });
+        row.appendChild(circle);
+      }
+      board.appendChild(row);
+    }
+    controls.appendChild(board);
+  }
+  return controls;
+}
 
 elWeatherButtons.forEach((button) => {
   button.addEventListener("click", async () => {

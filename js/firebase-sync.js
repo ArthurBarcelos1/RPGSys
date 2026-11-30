@@ -28,6 +28,8 @@ const seenRollIds = new Set();
 let rtdbDebounceTimer = null;
 let hasLoadedWeather = false;
 let weatherAnimationTimer = null;
+let campaignSavingThrows = null;
+let savingOverlayTimer = null;
 
 const elStatusPill = document.getElementById("mp-status-pill");
 const elErrorBox = document.getElementById("mp-error-banner");
@@ -68,7 +70,9 @@ function showError(msg) {
 
 function renderSessionLock(message = "") {
   const canEdit = sessionStateReady && sessionActive && isReady;
-  if (elSheetWrapper) elSheetWrapper.inert = !canEdit;
+  if (elSheetWrapper) {
+    elSheetWrapper.inert = !canEdit || campaignSavingThrows?.enabled === true;
+  }
   if (elSessionOverlay) elSessionOverlay.hidden = canEdit;
 
   if (canEdit) {
@@ -130,6 +134,42 @@ function showWeatherAnimation(weather) {
       overlay.hidden = true;
     }, 280);
   }, 6000);
+}
+
+function renderSavingThrows(saving) {
+  const overlay = document.getElementById("saving-overlay");
+  if (!overlay) return;
+
+  const savingEnabled = saving?.enabled === true;
+  const enabled = sessionActive && savingEnabled;
+  const canEdit = sessionStateReady && sessionActive && isReady;
+  if (elSheetWrapper) elSheetWrapper.inert = !canEdit || savingEnabled;
+  clearTimeout(savingOverlayTimer);
+  if (enabled) {
+    overlay.hidden = false;
+    requestAnimationFrame(() => {
+      if (!overlay.hidden && sessionActive && campaignSavingThrows?.enabled === true) {
+        overlay.classList.add("is-visible");
+      }
+    });
+  } else {
+    overlay.classList.remove("is-visible");
+    if (!overlay.hidden) {
+      savingOverlayTimer = setTimeout(() => {
+        overlay.hidden = true;
+      }, 300);
+    }
+    return;
+  }
+
+  overlay.querySelectorAll(".saving-row").forEach((row) => {
+    const resultKey = row.dataset.savingResult;
+    const results = saving[resultKey] || [];
+    row.querySelectorAll(".saving-circle").forEach((circle, index) => {
+      const activeClass = resultKey === "successes" ? "is-success" : "is-failure";
+      circle.classList.toggle(activeClass, results[index] === true);
+    });
+  });
 }
 
 function sanitizeSheetForCloud(sheetState) {
@@ -286,6 +326,7 @@ async function initPlayerSync(uid, email) {
       sessionStateReady = true;
       sessionActive = snap.val() === true;
       renderSessionLock();
+      renderSavingThrows(campaignSavingThrows);
       if (sessionActive) {
         startPlayerSheetSync();
       } else {
@@ -297,6 +338,7 @@ async function initPlayerSync(uid, email) {
       sessionStateReady = false;
       sessionActive = false;
       renderSessionLock(`Não foi possível verificar se a sessão está ativa: ${err?.message || err}`);
+      renderSavingThrows(campaignSavingThrows);
       showError(`Erro ao verificar sessão no Firebase: ${err?.message || err}`);
     }
   );
@@ -314,6 +356,18 @@ async function initPlayerSync(uid, email) {
     (err) => {
       console.error("Erro ao sincronizar clima:", err);
       showError(`Erro ao sincronizar o clima da campanha: ${err?.message || err}`);
+    }
+  );
+
+  onValue(
+    ref(rtdb, `campaign/savingThrows/${currentUid}`),
+    (snap) => {
+      campaignSavingThrows = snap.val();
+      renderSavingThrows(campaignSavingThrows);
+    },
+    (err) => {
+      console.error("Erro ao sincronizar salvaguardas:", err);
+      showError(`Erro ao sincronizar as salvaguardas da campanha: ${err?.message || err}`);
     }
   );
 
