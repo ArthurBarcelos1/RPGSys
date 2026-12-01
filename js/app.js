@@ -10,7 +10,6 @@
     return typeof value === "string" && value.startsWith(CLOUDINARY_AVATAR_URL_PREFIX);
   }
 
-  const STANDARD_ARRAY = [15, 14, 13, 12, 10, 8];
 
   const CLASSES_DATA = {
     "Artífice": {
@@ -650,6 +649,96 @@
     { key: "car", label: "CAR", name: "Carisma" },
   ];
 
+  const FULL_CASTERS = new Set(["Artífice", "Bardo", "Clérigo", "Druida", "Feiticeiro", "Mago", "Bruxo"]);
+  const HALF_CASTERS = new Set(["Paladino", "Patrulheiro", "Guardião"]);
+  const SPELLCASTING_ATTRIBUTE = {
+    "Artífice": "INT", "Bardo": "CAR", "Bruxo": "CAR", "Clérigo": "SAB",
+    "Druida": "SAB", "Feiticeiro": "CAR", "Mago": "INT",
+    "Paladino": "CAR", "Patrulheiro": "SAB", "Guardião": "SAB",
+  };
+
+  const SPELL_SLOTS = [
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [2, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [3, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [4, 2, 0, 0, 0, 0, 0, 0, 0, 0],
+    [4, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [4, 3, 2, 0, 0, 0, 0, 0, 0, 0],
+    [4, 3, 3, 0, 0, 0, 0, 0, 0, 0],
+    [4, 3, 3, 1, 0, 0, 0, 0, 0, 0],
+    [4, 3, 3, 2, 0, 0, 0, 0, 0, 0],
+    [4, 3, 3, 2, 1, 0, 0, 0, 0, 0],
+    [4, 3, 3, 3, 1, 0, 0, 0, 0, 0],
+    [4, 3, 3, 3, 2, 0, 0, 0, 0, 0],
+    [4, 3, 3, 3, 2, 1, 0, 0, 0, 0],
+    [4, 3, 3, 3, 2, 1, 0, 0, 0, 0],
+    [4, 3, 3, 3, 2, 1, 1, 0, 0, 0],
+    [4, 3, 3, 3, 2, 1, 1, 0, 0, 0],
+    [4, 3, 3, 3, 2, 1, 1, 1, 0, 0],
+    [4, 3, 3, 3, 3, 1, 1, 1, 0, 0],
+    [4, 3, 3, 3, 3, 1, 1, 1, 1, 0],
+    [4, 3, 3, 3, 3, 2, 1, 1, 1, 0],
+    [4, 3, 3, 3, 3, 2, 2, 1, 1, 1],
+  ];
+
+  const SPELLS_BY_LEVEL = [
+    [
+      { name: "Rajada de Veneno", classes: ["Druida", "Feiticeiro", "Bruxo", "Mago", "Artífice"], school: "Conjuração", range: "9 m", area: "1 criatura", effect: "Rajada tóxica; o alvo faz resistência de Constituição.", damage: "2d12 veneno" },
+      { name: "Chama Sagrada", classes: ["Clérigo"], school: "Evocação", range: "18 m", area: "1 criatura", effect: "Raio flamejante e divino; o alvo faz resistência de Destreza.", damage: "2d8 radiante" },
+      { name: "Raio de Gelo", classes: ["Feiticeiro", "Bruxo", "Mago", "Artífice"], school: "Evocação", range: "18 m", area: "1 criatura", effect: "Raio gelado que pode reduzir o deslocamento em 3 m.", damage: "1d8 frio" },
+      { name: "Prestidigitação", classes: ["Artífice", "Bardo", "Feiticeiro", "Bruxo", "Mago"], school: "Transmutação", range: "3 m", area: "Objeto ou efeito", effect: "Cria pequenos efeitos mágicos temporários e úteis.", damage: "Nenhum" },
+      { name: "Luz", classes: ["Artífice", "Bardo", "Clérigo", "Feiticeiro", "Mago"], school: "Evocação", range: "Toque", area: "Objeto", effect: "Faz um objeto iluminar uma área por até 1 hora.", damage: "Nenhum" },
+    ],
+    [
+      { name: "Mísseis Mágicos", classes: ["Feiticeiro", "Mago", "Artífice"], school: "Evocação", range: "36 m", area: "Até 3 criaturas", effect: "Acerta automaticamente até três criaturas ou combina os projéteis.", damage: "3 × 1d4 + 3 força" },
+      { name: "Curar Ferimentos", classes: ["Artífice", "Bardo", "Clérigo", "Druida", "Paladino", "Patrulheiro", "Guardião"], school: "Evocação", range: "Toque", area: "1 criatura", effect: "Recupera pontos de vida e não afeta mortos-vivos ou constructos.", damage: "Cura 1d8 + atributo" },
+      { name: "Escudo", classes: ["Feiticeiro", "Mago"], school: "Abjuração", range: "Pessoal", area: "O próprio", effect: "Reação: +5 CA até o início do próximo turno e cancela Mísseis Mágicos.", damage: "Nenhum" },
+      { name: "Enfeitiçar Pessoa", classes: ["Bardo", "Clérigo", "Druida", "Feiticeiro", "Bruxo", "Mago"], school: "Encantamento", range: "9 m", area: "1 humanoide", effect: "O alvo fica enfeitiçado por você até a magia acabar ou sofrer dano.", damage: "Nenhum" },
+      { name: "Fogo Feérico", classes: ["Artífice", "Bardo", "Druida", "Bruxo"], school: "Evocação", range: "18 m", area: "Cubo de 6 m", effect: "Contornos luminosos impedem invisibilidade e concedem vantagem em ataques.", damage: "Nenhum" },
+    ],
+    [
+      { name: "Bola de Fogo", classes: ["Feiticeiro", "Bruxo", "Mago", "Artífice"], school: "Evocação", range: "45 m", area: "Esfera de 6 m", effect: "Ignora cobertura suave; criaturas fazem resistência de Destreza.", damage: "8d6 fogo" },
+      { name: "Invisibilidade", classes: ["Artífice", "Bardo", "Feiticeiro", "Bruxo", "Mago"], school: "Ilusão", range: "Toque", area: "1 criatura", effect: "O alvo fica invisível até atacar, lançar magia ou a concentração acabar.", damage: "Nenhum" },
+      { name: "Passos sem Rastro", classes: ["Druida", "Patrulheiro", "Guardião"], school: "Abjuração", range: "Pessoal", area: "Emanação de 9 m", effect: "Você e aliados não deixam rastros por até 1 hora.", damage: "Nenhum" },
+      { name: "Chama Contínua", classes: ["Artífice", "Clérigo", "Druida", "Mago"], school: "Evocação", range: "Toque", area: "Objeto", effect: "Cria luz equivalente a uma tocha sem calor, sem consumir chama.", damage: "Nenhum" },
+      { name: "Sugestão", classes: ["Bardo", "Feiticeiro", "Bruxo", "Mago"], school: "Encantamento", range: "9 m", area: "1 criatura", effect: "Sugere uma atividade plausível; o alvo faz resistência de Sabedoria.", damage: "Nenhum" },
+    ],
+    [
+      { name: "Relâmpago", classes: ["Feiticeiro", "Bruxo", "Mago", "Druida"], school: "Evocação", range: "Autocast", area: "Linha de 30 m × 1,5 m", effect: "Traço elétrico que pode ricochetear em superfícies próximas.", damage: "8d6 elétrico" },
+      { name: "Dissipar Magia", classes: ["Artífice", "Bardo", "Clérigo", "Druida", "Feiticeiro", "Bruxo", "Mago", "Paladino", "Patrulheiro", "Guardião"], school: "Abjuração", range: "36 m", area: "Criatura, objeto ou efeito", effect: "Encerram-se magias em um alvo ou dentro de uma área de 6 m.", damage: "Nenhum" },
+      { name: "Voo", classes: ["Feiticeiro", "Bruxo", "Mago", "Artífice"], school: "Transmutação", range: "Toque", area: "1 criatura voluntária", effect: "Concede velocidade de voo de 18 m por até 10 minutos.", damage: "Nenhum" },
+      { name: "Rogar Maldição", classes: ["Bardo", "Clérigo", "Bruxo", "Mago"], school: "Necromancia", range: "Toque", area: "1 criatura", effect: "Impõe uma penalidade ou efeito escolhido; o alvo faz resistência de Sabedoria.", damage: "Nenhum" },
+    ],
+    [
+      { name: "Coluna de Chamas", classes: ["Clérigo"], school: "Evocação", range: "18 m", area: "Cilindro de 3 m × 18 m", effect: "Objetos inflamáveis em fogo; criaturas fazem resistência de Destreza.", damage: "4d6 fogo + 4d6 radiante" },
+      { name: "Pele-de-Pedra", classes: ["Artífice", "Druida", "Feiticeiro", "Bruxo", "Mago", "Patrulheiro", "Guardião"], school: "Abjuração", range: "Toque", area: "1 criatura", effect: "Concede resistência a dano não mágico por concentração.", damage: "Nenhum" },
+      { name: "Tentáculos Negros", classes: ["Bruxo", "Mago"], school: "Conjuração", range: "27 m", area: "Quadrado de 6 m", effect: "Dificulta movimento e prende criaturas no terreno conjurado.", damage: "3d6 contundente" },
+    ],
+    [
+      { name: "Cone de Frio", classes: ["Druida", "Feiticeiro", "Bruxo", "Mago"], school: "Evocação", range: "Pessoal", area: "Cone de 18 m", effect: "Criaturas no cone fazem resistência de Constituição.", damage: "8d8 frio" },
+      { name: "Reviver os Mortos", classes: ["Bardo", "Clérigo", "Druida", "Paladino"], school: "Necromancia", range: "Toque", area: "1 criatura morta", effect: "Restaura a vida com 1 PV; não funciona em mortos há mais de 10 dias.", damage: "Nenhum" },
+      { name: "Circular de Teleporte", classes: ["Bardo", "Clérigo", "Feiticeiro", "Bruxo", "Mago"], school: "Conjuração", range: "3 m", area: "Círculo de 3 m", effect: "Teleporta criaturas para qualquer círculo permanente conhecido.", damage: "Nenhum" },
+    ],
+    [
+      { name: "Borrão de Movimentos", classes: ["Mago", "Feiticeiro"], school: "Transmutação", range: "Pessoal", area: "O próprio", effect: "Ataques contra você têm desvantagem enquanto houver concentração.", damage: "Nenhum" },
+      { name: "Curar em Massa", classes: ["Clérigo", "Druida", "Bardo"], school: "Evocação", range: "18 m", area: "Até 6 criaturas", effect: "Cura criaturas escolhidas em uma área comum.", damage: "Cura 2d8 + atributo" },
+      { name: "Cadeia de Relâmpagos", classes: ["Feiticeiro", "Mago"], school: "Evocação", range: "45 m", area: "1 alvo + até 3 próximos", effect: "O primeiro alvo recebe dano e até três outros podem ser atingidos.", damage: "10d8 elétrico" },
+    ],
+    [
+      { name: "Palavra Divina", classes: ["Clérigo"], school: "Evocação", range: "9 m", area: "Criaturas escolhidas", effect: "Ferimentos graves afetam criaturas com pontos de vida baixos.", damage: "Efeito instantâneo" },
+      { name: "Prisão de Energia", classes: ["Bardo", "Feiticeiro", "Bruxo", "Mago"], school: "Evocação", range: "27 m", area: "Esfera de 3 m", effect: "Aprisiona o alvo até escapar por resistência ou dissipação.", damage: "Variável" },
+    ],
+    [
+      { name: "Campo Antimagia", classes: ["Clérigo", "Mago"], school: "Abjuração", range: "Pessoal", area: "Esfera de 3 m", effect: "Suprime magias e efeitos mágicos dentro da área.", damage: "Nenhum" },
+      { name: "Terremoto", classes: ["Clérigo", "Druida", "Feiticeiro"], school: "Evocação", range: "150 m", area: "Círculo de 30 m", effect: "Trema o solo, derruba estruturas e criaturas podem cair.", damage: "5d6 contundente" },
+    ],
+    [
+      { name: "Desejo", classes: ["Feiticeiro", "Mago"], school: "Conjuração", range: "Pessoal", area: "Até 90 m", effect: "Replica outra magia ou altera a realidade além dos limites comuns.", damage: "Variável" },
+      { name: "Parar o Tempo", classes: ["Feiticeiro", "Mago"], school: "Transmutação", range: "Pessoal", area: "Todos os efeitos", effect: "Permite agir várias vezes antes que o tempo volte ao normal.", damage: "Nenhum" },
+      { name: "Transformação Verdadeira", classes: ["Bardo", "Clérigo", "Bruxo", "Mago"], school: "Transmutação", range: "9 m", area: "Criatura ou objeto", effect: "Altera permanentemente a forma ou a natureza do alvo.", damage: "Nenhum" },
+    ],
+  ];
+
   const SKILLS_DND = [
     { id: "acrobacia", name: "Acrobacia", attr: "DES" },
     { id: "adestramento", name: "Adestramento", attr: "SAB" },
@@ -786,17 +875,11 @@
         subraca: "",
       },
       attributes: { for: 0, des: 0, con: 0, int: 0, sab: 0, car: 0 },
-      status: { nivel: 0, proficiencia: 0, deslMetros: 0, deslQuadrados: 0 },
+      status: { nivel: 0, proficiencia: 0, deslMetros: 0 },
       resources: {
         pv: { current: 0, max: 0 },
         pvTemp: { current: 0, max: 0 },
         dadosVida: { current: 0, max: 0 },
-      },
-      conditions: {
-        thirst: { current: 0, max: 100 },
-        hunger: { current: 0, max: 100 },
-        sleep: { current: 0, max: 100 },
-        fatigue: { current: 0, max: 100 },
       },
       defense: {
         base: 0,
@@ -841,14 +924,6 @@
       next.resources[resKey].current = Number.isFinite(cur) ? cur : 0;
       next.resources[resKey].max = Number.isFinite(max) ? max : 0;
     }
-    for (const key of Object.keys(next.conditions)) {
-      const max = Number(incoming.conditions?.[key]?.max);
-      next.conditions[key].max = Number.isFinite(max) ? Math.max(1, Math.min(100, max)) : 100;
-      const current = Number(incoming.conditions?.[key]?.current);
-      next.conditions[key].current = Number.isFinite(current)
-        ? Math.max(0, Math.min(next.conditions[key].max, current))
-        : 0;
-    }
     for (const key of Object.keys(next.defense)) {
       const val = Number(incoming.defense?.[key]);
       next.defense[key] = Number.isFinite(val) ? val : 0;
@@ -866,7 +941,14 @@
     for (const skill of SKILLS_DND) {
       const s = incoming.skills?.[skill.id];
       const profMult = Number(s?.profMult);
-      const outros = Number(s?.outros);
+      const outros = Number(
+        s?.outros ??
+        s?.outro ??
+        s?.other ??
+        s?.bonusOutros ??
+        s?.bonus ??
+        0
+      );
       next.skills[skill.id] = {
         profMult: [0, 1, 2].includes(profMult) ? profMult : 0,
         outros: Number.isFinite(outros) ? outros : 0,
@@ -953,14 +1035,46 @@
     }
   }
 
+  function getRaceAttributeBonuses() {
+    const race = RACES_DATA[state.identity.raca] || null;
+    const subrace = race?.subraces?.[state.identity.subraca] || null;
+    const bonuses = {};
+
+    if (race && !subrace?.overrideBaseBonuses) {
+      for (const [key, bonus] of Object.entries(race.bonuses || {})) {
+        bonuses[key] = (bonuses[key] || 0) + (Number(bonus) || 0);
+      }
+    }
+    if (subrace?.bonuses) {
+      for (const [key, bonus] of Object.entries(subrace.bonuses)) {
+        bonuses[key] = (bonuses[key] || 0) + (Number(bonus) || 0);
+      }
+    }
+
+    return bonuses;
+  }
+
   function getAttrModifier(attrKey) {
-    const score = Number(state.attributes[attrKey.toLowerCase()]) || 0;
-    if (score === 0) return 0;
-    return Math.floor((score - 10) / 2);
+    const key = attrKey.toLowerCase();
+    const manualScore = Number(state.attributes[key]) || 0;
+    const racialBonus = getRaceAttributeBonuses()[key] || 0;
+    if (manualScore === 0 && racialBonus === 0) return 0;
+
+    const effectiveScore = (manualScore === 0 ? 10 : manualScore) + racialBonus;
+    return Math.floor((effectiveScore - 10) / 2);
   }
 
   function formatSigned(num) {
     return num > 0 ? `+${num}` : String(num);
+  }
+
+  function escapeHtml(value) {
+    return String(value)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#039;");
   }
 
   function getProficiencyFromLevel(level) {
@@ -1042,7 +1156,8 @@
     }
   }
 
-  // Cálculo automático completo ao selecionar Raça, Sub-raça ou Classe
+  // Calcula bônus derivados ao selecionar raça, sub-raça ou classe.
+  // Valores dos atributos continuam sendo informados manualmente.
   function applyBuildCalculations() {
     const className = state.identity.classe;
     const raceName = state.identity.raca;
@@ -1056,10 +1171,13 @@
     if (!cls && !race && !subrace) {
       const savedIdentity = { ...state.identity };
       const savedAvatar = state.avatar;
+      const savedAttributes = { ...state.attributes };
       state = createDefaultState();
       state.identity = savedIdentity;
       state.avatar = savedAvatar;
+      state.attributes = savedAttributes;
       updateBuildBanner();
+      updateSpellsTab();
       return;
     }
 
@@ -1069,46 +1187,9 @@
     }
     state.status.proficiencia = getProficiencyFromLevel(state.status.nivel);
 
-    // 1. Atributos: base por prioridade da classe (Conjunto Padrão) + bônus de raça e sub-raça
-    const baseAttrs = { for: 0, des: 0, con: 0, int: 0, sab: 0, car: 0 };
-    const priority = cls ? cls.priority : ["for", "des", "con", "int", "sab", "car"];
-    if (cls) {
-      priority.forEach((key, idx) => {
-        baseAttrs[key] = STANDARD_ARRAY[idx];
-      });
-    }
+    // Os atributos são informados manualmente. Esta função calcula apenas bônus derivados.
 
-    const useRaceBase = !subrace?.overrideBaseBonuses;
-    if (race && useRaceBase) {
-      for (const [k, v] of Object.entries(race.bonuses || {})) {
-        baseAttrs[k] += v;
-      }
-    }
-    if (subrace?.bonuses) {
-      for (const [k, v] of Object.entries(subrace.bonuses)) {
-        baseAttrs[k] += v;
-      }
-    }
-
-    // Bônus flexíveis (+1 em dois atributos distintos prioritários) — ex: Meio-Elfo / Humano Variante
-    const flexCount = (useRaceBase ? race?.flexibleBonuses || 0 : 0) + (subrace?.flexibleBonuses || 0);
-    if (flexCount > 0) {
-      const fixedKeys = new Set([
-        ...Object.keys((useRaceBase ? race?.bonuses : null) || {}),
-        ...Object.keys(subrace?.bonuses || {}),
-      ]);
-      let remaining = flexCount;
-      for (const key of priority) {
-        if (remaining <= 0) break;
-        if (!fixedKeys.has(key)) {
-          baseAttrs[key] += 1;
-          remaining -= 1;
-        }
-      }
-    }
-    state.attributes = baseAttrs;
-
-    // 2. Deslocamento (Raça/Sub-raça + bônus de Monge/Bárbaro)
+    // 1. Deslocamento (Raça/Sub-raça + bônus de Monge/Bárbaro)
     let speed = subrace?.speedMeters || race?.speedMeters || (cls ? 9 : 0);
     if (speed > 0 && cls) {
       if (className === "Monge" && state.status.nivel >= 2) {
@@ -1119,14 +1200,13 @@
       }
     }
     state.status.deslMetros = speed;
-    state.status.deslQuadrados = speed > 0 ? Math.round((speed / 1.5) * 10) / 10 : 0;
 
-    // 3. Salvaguardas da classe
+    // 2. Salvaguardas da classe
     for (const a of ATTRIBUTES_LIST) {
       state.saves[a.key] = cls?.saves.includes(a.key) ? 1 : 0;
     }
 
-    // 4. Perícias automáticas (Raça + Sub-raça + Classe)
+    // 3. Perícias automáticas (Raça + Sub-raça + Classe)
     const activeSkills = new Set([
       ...(race?.skills || []),
       ...(subrace?.skills || []),
@@ -1136,14 +1216,14 @@
       state.skills[s.id].profMult = activeSkills.has(s.id) ? 1 : 0;
     }
 
-    // 5. Resistências (Raça + Sub-raça)
+    // 4. Resistências (Raça + Sub-raça)
     const activeRes = new Set([
       ...(race?.resistances || []),
       ...(subrace?.resistances || []),
     ]);
     state.details.resistencias = RESISTANCES_DND.filter((r) => activeRes.has(r));
 
-    // 6. Proficiências (Raça + Sub-raça + Classe)
+    // 5. Proficiências (Raça + Sub-raça + Classe)
     const activeProf = new Set([
       ...(race?.proficiencies || []),
       ...(subrace?.proficiencies || []),
@@ -1151,7 +1231,7 @@
     ]);
     state.details.proficiencias = PROFICIENCIES_DND.filter((p) => activeProf.has(p));
 
-    // 7. Armadura, Escudo, CA, PV, Dados de Vida, Iniciativa e Percepção Passiva
+    // 6. Armadura, Escudo, CA, PV, Dados de Vida, Iniciativa e Percepção Passiva
     if (cls) {
       state.details.armadura = cls.startingArmor;
       state.defense.escudo = cls.startingShield;
@@ -1162,6 +1242,160 @@
 
     applyDerivedNumbersFromStats({ updateArmorDefense: true, updateHP: true });
     updateBuildBanner();
+    updateSpellsTab();
+  }
+
+  function getSpellcasterConfig() {
+    const className = state.identity.classe;
+    const raceName = state.identity.raca;
+    const subraceName = state.identity.subraca;
+    const level = Math.max(0, Math.min(20, Number(state.status.nivel) || 0));
+
+    if (SPELLCASTING_ATTRIBUTE[className]) {
+      const attr = SPELLCASTING_ATTRIBUTE[className];
+      const attrKey = attr.toLowerCase();
+      const attrMod = getAttrModifier(attrKey);
+      return {
+        kind: "Classe",
+        name: className,
+        attribute: attr,
+        attack: formatSigned(Number(state.status.proficiencia || 0) + attrMod),
+        saveDc: 8 + (Number(state.status.proficiencia || 0) + attrMod),
+      };
+    }
+
+    if (
+      (className === "Guerreiro" && state.identity.arquetipo === "Eldritch Knight") ||
+      (className === "Ladino" && state.identity.arquetipo === "Arcane Trickster")
+    ) {
+      const attr = "INT";
+      const attrMod = getAttrModifier(attr.toLowerCase());
+      return {
+        kind: "Arquétipo",
+        name: state.identity.arquetipo,
+        attribute: attr,
+        attack: formatSigned(Number(state.status.proficiencia || 0) + attrMod),
+        saveDc: 8 + (Number(state.status.proficiencia || 0) + attrMod),
+      };
+    }
+
+    if (raceName === "Tiefling") {
+      return { kind: "Racial", name: "Magias raciais de Tiefling", attribute: "CAR", attack: null, saveDc: null };
+    }
+
+    if (raceName === "Elfo" && ["Alto Elfo", "Elfo Negro (Drow)"].includes(subraceName)) {
+      return { kind: "Racial", name: subraceName, attribute: "INT", attack: null, saveDc: null };
+    }
+
+    return null;
+  }
+
+  function getSpellSlots(className, level) {
+    if (FULL_CASTERS.has(className) && className !== "Bruxo") {
+      return SPELL_SLOTS[level] || [];
+    }
+    if (className === "Bruxo") {
+      const pactLevel = level >= 17 ? 5 : level >= 11 ? 4 : level >= 9 ? 3 : level >= 5 ? 2 : 1;
+      const slots = level >= 2 ? 2 : level >= 1 ? 1 : 0;
+      const result = Array(10).fill(0);
+      result[pactLevel] = slots;
+      return result;
+    }
+    if (HALF_CASTERS.has(className)) {
+      const casterLevel = Math.floor((level + 1) / 2);
+      return SPELL_SLOTS[casterLevel] || [];
+    }
+    if (
+      (state.identity.classe === "Guerreiro" && state.identity.arquetipo === "Eldritch Knight") ||
+      (state.identity.classe === "Ladino" && state.identity.arquetipo === "Arcane Trickster")
+    ) {
+      const casterLevel = level >= 19 ? 7 : level >= 13 ? 6 : level >= 10 ? 5 : level >= 7 ? 4 : level >= 4 ? 3 : level >= 3 ? 2 : 1;
+      return SPELL_SLOTS[casterLevel] || [];
+    }
+    return [];
+  }
+
+  function getSpellCircleUnlockLevel(spellLevel) {
+    for (let characterLevel = 1; characterLevel <= 20; characterLevel++) {
+      const slots = getSpellSlots(state.identity.classe, characterLevel);
+      if ((slots[spellLevel] || 0) > 0) return characterLevel;
+    }
+    return null;
+  }
+
+  function updateSpellsTab() {
+    const container = document.getElementById("spells-content");
+    if (!container) return;
+
+    const config = getSpellcasterConfig();
+    const level = Math.max(0, Math.min(20, Number(state.status.nivel) || 0));
+    const className = state.identity.classe;
+    const archetype = state.identity.arquetipo;
+    if (!config) {
+      container.innerHTML = `<div class="spells-unavailable"><strong>Este personagem não pode utilizar magia.</strong></div>`;
+      return;
+    }
+
+    const slots = getSpellSlots(state.identity.classe, level);
+    const summary = `
+      <div class="spells-summary">
+        <div class="spell-stat"><strong>${escapeHtml(config.attribute)}</strong><span>Atributo</span></div>
+        <div class="spell-stat"><strong>${config.attack || "—"}</strong><span>Ataque mágico</span></div>
+        <div class="spell-stat"><strong>${config.saveDc || "—"}</strong><span>CD de resistência</span></div>
+      </div>`;
+
+    let levelsHtml = "";
+    for (let spellLevel = 0; spellLevel <= 9; spellLevel++) {
+      const levelRequired = spellLevel === 0 ? 1 : getSpellCircleUnlockLevel(spellLevel);
+      const unlocked = spellLevel === 0
+        ? level >= 1
+        : (slots[spellLevel] || 0) > 0;
+      const slotCount = spellLevel === 0 ? null : (slots[spellLevel] || 0);
+      if (spellLevel > 9) continue;
+
+      const catalogIndex = Math.min(spellLevel, SPELLS_BY_LEVEL.length - 1);
+      let spells = SPELLS_BY_LEVEL[catalogIndex] || [];
+      spells = spells.filter((spell) => {
+        if (spellLevel === 0) return spell.classes.includes(className);
+        if (spell.classes.includes(className)) return true;
+        if (className === "Guerreiro" && archetype === "Eldritch Knight") return spell.classes.includes("Mago");
+        if (className === "Ladino" && archetype === "Arcane Trickster") return spell.classes.includes("Mago");
+        return false;
+      });
+      if (!spells.length) {
+        spells = [{
+          name: "Nenhuma magia conhecida",
+          school: "Catálogo",
+          range: "—",
+          area: "—",
+          effect: "Esta classe não possui magias desta lista no conjunto atual.",
+          damage: "Nenhum",
+        }];
+      }
+
+      const cards = spells.map((spell) => `
+        <div class="spell-card ${unlocked ? "" : "locked"}">
+          <span class="spell-lock" aria-label="${unlocked ? "Magia disponível" : "Magia bloqueada"}">${unlocked ? "◆" : "🔒"}</span>
+          <div>
+            <strong>${escapeHtml(spell.name)}</strong>
+            <small>${escapeHtml(spell.school)} • Alcance: ${escapeHtml(spell.range)} • Área: ${escapeHtml(spell.area)}</small>
+            <small>${escapeHtml(spell.effect)}</small>
+            <small class="spell-damage">${escapeHtml(spell.damage)}</small>
+          </div>
+        </div>`).join("");
+
+      const title = spellLevel === 0 ? "Truques" : `Círculo ${spellLevel}`;
+      levelsHtml += `
+        <div class="spells-level ${unlocked ? "" : "locked"}">
+          <div class="spells-level-header">
+            <h3>${title}</h3>
+            ${spellLevel > 0 ? `<span class="spell-slot-count">${unlocked ? `${slotCount} espaço${slotCount === 1 ? "" : "s"}` : `Bloqueada até o nível ${levelRequired}`}</span>` : ""}
+          </div>
+          <div class="spells-grid">${cards}</div>
+        </div>`;
+    }
+
+    container.innerHTML = `${summary}<div class="spells-level-header"><h3>${escapeHtml(config.kind)}: ${escapeHtml(config.name)}</h3></div>${levelsHtml}`;
   }
 
   function updateBuildBanner() {
@@ -1182,9 +1416,9 @@
     if (cls) {
       parts.push(`${state.identity.classe} Nv. ${state.status.nivel} (d${cls.hitDie})`);
       if (state.identity.arquetipo) parts.push(`Arquétipo: ${state.identity.arquetipo}`);
-      parts.push("Atributos pelo Conjunto Padrão + bônus raciais");
+      parts.push("Atributos informados manualmente");
     } else {
-      parts.push("Bônus raciais aplicados (selecione uma Classe para gerar atributos e PV)");
+      parts.push("Atributos informados manualmente");
     }
 
     banner.textContent = `Cálculo automático ativo: ${parts.join(" • ")}`;
@@ -1429,6 +1663,7 @@
       `;
 
       container.appendChild(row);
+      updateSkillRowUI(skill.id);
     }
   }
 
@@ -1462,14 +1697,6 @@
     for (const key of ["pv", "pvTemp", "dadosVida"]) {
       const { current, max } = state.resources[key];
       const fill = document.querySelector(`[data-fill="${key}"]`);
-      if (fill) {
-        const pct = max > 0 ? Math.max(0, Math.min(100, (current / max) * 100)) : 0;
-        fill.style.width = `${pct}%`;
-      }
-    }
-    for (const key of Object.keys(state.conditions)) {
-      const { current, max } = state.conditions[key];
-      const fill = document.querySelector(`[data-fill="condition-${key}"]`);
       if (fill) {
         const pct = max > 0 ? Math.max(0, Math.min(100, (current / max) * 100)) : 0;
         fill.style.width = `${pct}%`;
@@ -1713,6 +1940,14 @@
     updateMultiSummary("resistencias");
     updateMultiSummary("proficiencias");
     updateComputedUI();
+    updateSpellsTab();
+    for (const skill of SKILLS_DND) {
+      const input = document.querySelector(`[data-skill-other="${skill.id}"]`);
+      if (input && document.activeElement !== input) {
+        input.value = String(state.skills[skill.id]?.outros || 0);
+      }
+      updateSkillRowUI(skill.id);
+    }
     updateBuildBanner();
   }
 
@@ -1780,18 +2015,7 @@
         const previousVitality = getTotalVitality(state);
         setByPath(state, path, value);
 
-        if (path.startsWith("conditions.")) {
-          const [, key, field] = path.split(".");
-          const condition = state.conditions[key];
-          if (field === "max") {
-            condition.max = Math.max(1, Math.min(100, Number(value) || 1));
-            condition.current = Math.min(condition.current, condition.max);
-          } else {
-            condition.current = Math.max(0, Math.min(condition.max, Number(value) || 0));
-          }
-          syncAllInputsFromState();
-          target.value = String(getByPath(state, path));
-        } else if (path.startsWith("attributes.")) {
+        if (path.startsWith("attributes.")) {
           const isCon = path === "attributes.con";
           applyDerivedNumbersFromStats({ updateArmorDefense: true, updateHP: isCon && Boolean(state.identity.classe) });
           syncAllInputsFromState();
@@ -1815,6 +2039,7 @@
           updateSkillRowUI(skillId);
         }
         saveState();
+        return;
       }
     });
 
@@ -1841,6 +2066,7 @@
           syncAllInputsFromState();
         } else if (path === "identity.arquetipo") {
           updateBuildBanner();
+          updateSpellsTab();
         } else if (path === "status.nivel") {
           state.status.proficiencia = getProficiencyFromLevel(val);
           if (state.identity.classe || state.identity.raca) {
@@ -1854,9 +2080,9 @@
               speed += 3;
             }
             state.status.deslMetros = speed;
-            state.status.deslQuadrados = speed > 0 ? Math.round((speed / 1.5) * 10) / 10 : 0;
           }
           applyDerivedNumbersFromStats({ updateArmorDefense: false, updateHP: Boolean(state.identity.classe) });
+          updateSpellsTab();
           syncAllInputsFromState();
         } else if (path === "details.armadura") {
           applyDerivedNumbersFromStats({ updateArmorDefense: true, updateHP: false });
@@ -1889,6 +2115,17 @@
         } else {
           updateSkillRowUI(skillId);
         }
+        saveState();
+        return;
+      }
+
+      if (target instanceof HTMLInputElement && target.dataset.skillOther) {
+        const skillId = target.dataset.skillOther;
+        state.skills[skillId].outros = parseNumericInput(target);
+        if (skillId === "percepcao") {
+          state.defense.percepcaoPassiva = 10 + getSkillBonus("percepcao");
+        }
+        syncAllInputsFromState();
         saveState();
       }
     });
@@ -1933,13 +2170,11 @@
       btn.addEventListener("click", () => {
         const key = btn.dataset.resStep;
         const delta = Number(btn.dataset.delta);
-        const resource = state.resources[key] || state.conditions[key];
+        const resource = state.resources[key];
         if (!resource) return;
         const previousVitality = getTotalVitality(state);
         const nextCurrent = (Number(resource.current) || 0) + delta;
-        resource.current = state.conditions[key]
-          ? Math.max(0, Math.min(resource.max, nextCurrent))
-          : nextCurrent;
+        resource.current = nextCurrent;
         if (key === "pv" || key === "pvTemp") {
           triggerVitalityFlash(previousVitality, getTotalVitality(state));
         }

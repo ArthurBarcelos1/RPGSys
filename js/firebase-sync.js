@@ -146,7 +146,9 @@ function renderSavingThrows(saving) {
   if (elSheetWrapper) elSheetWrapper.inert = !canEdit || savingEnabled;
   clearTimeout(savingOverlayTimer);
   if (enabled) {
+    overlay.classList.remove("is-visible");
     overlay.hidden = false;
+    void overlay.offsetWidth;
     requestAnimationFrame(() => {
       if (!overlay.hidden && sessionActive && campaignSavingThrows?.enabled === true) {
         overlay.classList.add("is-visible");
@@ -157,7 +159,7 @@ function renderSavingThrows(saving) {
     if (!overlay.hidden) {
       savingOverlayTimer = setTimeout(() => {
         overlay.hidden = true;
-      }, 300);
+      }, 500);
     }
     return;
   }

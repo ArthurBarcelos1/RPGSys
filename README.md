@@ -1,15 +1,95 @@
 # RPGSys
 
-RPGSys é uma aplicação web estática para criar e acompanhar fichas de personagens de RPG. A interface tem modos de Mestre e Jogador, sincroniza as fichas em tempo real com Firebase e pode ser hospedada no GitHub Pages.
+RPGSys é uma aplicação web estática para criar e acompanhar fichas de personagens de D&D 5e. A interface possui modos separados para Mestre e Jogador, sincronização em tempo real com Firebase e suporte para instalação como PWA no celular ou computador.
 
-## Recursos
+## Funcionalidades atuais
 
-- Ficha de personagem, atributos, perícias, salvaguardas, defesa e recursos.
-- Inventário, moedas, equipamentos e rolagem de dados.
-- Atribuição de fichas pelo Mestre a contas de jogadores.
-- Condições do personagem para sede, fome, sono e fadiga, em medidores de 0 a 100.
-- Indicadores visuais nas bordas da tela ao perder ou recuperar PV.
-- Retratos hospedados no Cloudinary e interface instalável com cache do shell da aplicação.
+### Ficha e personagem
+
+- Identidade do personagem: personagem, jogador, origem, classe, arquétipo, raça e sub-raça.
+- Seleção ampla de classes, subclasses, raças e sub-raças.
+- Valores dos seis atributos mantidos manualmente, sem preenchimento automático por raça ou classe.
+- Modificadores calculados a partir dos atributos informados e dos bônus raciais/sub-raciais.
+- Controles rápidos de incremento e redução dos atributos.
+- Rolagem de testes de atributo diretamente pela ficha.
+- Nível e bônus de proficiência.
+- Deslocamento em metros e quadrados.
+- Salvaguardas por atributo com indicação de proficiência.
+- Perícias com atributo, bônus total, treinamento e campo “Outros”.
+- Campos de “Outros” carregados corretamente em sincronizações locais e remotas.
+- Resistências e proficiências.
+- Armadura, escudo, bônus extras de CA e cálculo da Classe de Armadura.
+- Iniciativa e percepção passiva.
+- Retrato do personagem enviado ao Cloudinary.
+
+### Recursos e combate
+
+- Pontos de vida atuais e máximos.
+- Pontos de vida temporários atuais e máximos.
+- Dados de vida atuais e máximos.
+- Controles rápidos para aumentar ou diminuir recursos.
+- Indicadores visuais nas bordas ao perder ou recuperar pontos de vida.
+- Rolagem de dados d4, d6, d8, d10, d12, d20 e d100.
+- Rolagem de testes de atributos e salvaguardas.
+- Dados personalizados de itens do inventário.
+
+### Magias
+
+- Aba dedicada a Magias no modo Jogador e no editor do Mestre.
+- Reconhecimento de classes conjuradoras completas e semiconjuradoras.
+- Reconhecimento de lançadores de magia por arquétipo: Cavaleiro Arcano e Golpista Arcano.
+- Reconhecimento de magias raciais aplicáveis.
+- Texto “Este personagem não pode utilizar magia” para personagens sem conjuração.
+- Cálculo do atributo de conjuração, ataque mágico e CD de resistência.
+- Espaços de magia atualizados automaticamente conforme o nível.
+- Espaços especiais de Pacto Mágico para Bruxos.
+- Organização das magias por círculos/truques.
+- Cadeado em círculos e magias ainda bloqueados pelo nível.
+- Indicação do nível mínimo necessário para liberar cada círculo.
+- Catálogo com escola, alcance, área de efeito, descrição do efeito e dano ou cura.
+- Atualização automática ao alterar classe, raça, sub-raça, arquétipo ou nível.
+
+### Inventário
+
+- Moedas de cobre, prata, electrum, ouro e platina.
+- Conversão automática do total em peças de ouro.
+- Capacidade de carga baseada em Força.
+- Peso total e indicação visual de sobrecarga.
+- Catálogo de itens predefinidos.
+- Criação de itens personalizados.
+- Categoria, quantidade, peso, dano, faces do dado e tipo de dano.
+- Notas e propriedades dos itens.
+- Filtros por categoria e pesquisa por nome.
+- Quantidade ajustável e remoção de itens.
+- Kit inicial automático da classe.
+
+### Mestre
+
+- Tela exclusiva do Mestre com autenticação por função.
+- Navegação entre campanhas, dados e clima.
+- Criação de fichas novas para jogadores ou NPCs.
+- Seleção e edição de fichas em tempo real.
+- Atribuição de jogadores às fichas.
+- Controle de sessão ativa/bloqueada.
+- Bloqueio da edição do Jogador fora da sessão ativa.
+- Anúncio visual de salvaguardas aos jogadores.
+- Anúncio visual de clima e tempo em tempo real.
+- Controles de rolagem de dados do Mestre.
+- Indicadores de jogadores conectados.
+
+### Sincronização e PWA
+
+- Login com Firebase Authentication.
+- Fichas sincronizadas pelo Realtime Database.
+- Cópias persistidas no Firestore.
+- Atualização em tempo real entre Mestre e Jogador.
+- Preservação da ficha no armazenamento local.
+- Retratos hospedados no Cloudinary.
+- Interface responsiva para celular, tablet e computador.
+- Bloqueio de zoom por gestos no navegador.
+- `touch-action: manipulation` para evitar atrasos e ações duplicadas em toque.
+- Service Worker com cache offline do shell da aplicação.
+- Manifesto para instalação como aplicativo.
 
 O cache permite abrir os arquivos da interface sem rede depois de visitá-los, mas autenticação, dados e sincronização precisam de conexão com a internet.
 
